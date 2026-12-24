@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Thuộc Nguyên Văn Khung Trình Bày XSTK</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    .blank-chip {
+      display: inline-block;
+      min-width: 3ch;
+      padding: 0 5px;
+      margin: 0 2px;
+      border-bottom: 2px dashed var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .blank-chip.cue {
+      color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .blank-chip.revealed {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--success) 18%, transparent);
+      border-bottom-color: var(--success);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-5xl mx-auto space-y-4">
+    <!-- Header & Progress -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-lg font-bold tracking-tight">Luyện Thuộc Nguyên Văn — Khung Trình Bày XSTK</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Chuẩn slide TS. Nguyễn Thị Huỳnh Trâm • Kết hợp Chunking + Ẩn chữ dần + Chữ cái đầu + Chép lại chấm lỗi
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="text-right">
+          <div class="text-xs text-[var(--muted-foreground)]">Mức độ thuộc chung</div>
+          <div id="progressText" class="text-sm font-semibold tabular-nums">0% (0 / 8 mẫu ≥ 85%)</div>
+        </div>
+        <div class="w-24 h-2 rounded-full bg-[var(--border)] overflow-hidden">
+          <div id="progressBar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <!-- Sidebar / Template Selector -->
+      <aside class="md:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Lời giải mẫu (8)</span>
+          <button id="btnNextUnlearned" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Học mẫu chưa thuộc →</button>
+        </div>
+        <div id="templateList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible pb-1 md:pb-0"></div>
+      </aside>
+
+      <!-- Active Workspace -->
+      <main class="md:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 min-w-0">
+        <!-- Template Title + Mastery Toggle -->
+        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div class="min-w-0">
+            <span id="tplCategory" class="inline-block text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] mb-1"></span>
+            <h2 id="tplTitle" class="text-base font-bold leading-snug"></h2>
+          </div>
+          <button id="btnToggleMastered" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium cursor-pointer transition-colors"></button>
+        </div>
+
+        <!-- Recognition Cue Box -->
+        <div id="cueBox" class="p-3 rounded-lg bg-[var(--background)] border-l-4 border-[var(--primary)] border-y border-r border-[var(--border)] text-xs leading-relaxed"></div>
+
+        <!-- Mode Tabs -->
+        <div class="flex flex-wrap gap-1.5 border-b border-[var(--border)] pb-3">
+          <button data-mode="vanish" class="mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer">1. Ẩn chữ dần</button>
+          <button data-mode="cloze" class="mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer">2. Điền từ khóa</button>
+          <button data-mode="recall" class="mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer">3. Tự gõ &amp; Chấm lỗi</button>
+        </div>
+
+        <!-- Mode 1: Vanish / First-letter -->
+        <section id="panelVanish" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs text-[var(--muted-foreground)] mr-1">Mức ẩn:</span>
+              <button data-level="0" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">0% (Đọc)</button>
+              <button data-level="35" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">35%</button>
+              <button data-level="70" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">70%</button>
+              <button data-level="cue" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">Chữ cái đầu</button>
+              <button data-level="100" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">100% (Trắng)</button>
+            </div>
+            <button id="btnReshuffle" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Đổi từ ẩn</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Mẹo: Nhẩm đọc thành tiếng cả câu rồi bấm vào ô bị che để tự kiểm tra từng chữ.</p>
+          <div id="vanishContent" class="space-y-2.5 text-sm leading-relaxed"></div>
+        </section>
+
+        <!-- Mode 2: Cloze Test -->
+        <section id="panelCloze" class="hidden space-y-3">
+          <p class="text-xs text-[var(--muted-foreground)]">Điền chính xác các từ khóa/công thức quan trọng hay bị trừ điểm nếu viết sai:</p>
+          <div id="clozeContent" class="space-y-2.5 text-sm leading-loose"></div>
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button id="btnCheckCloze" class="text-xs px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Kiểm tra đáp án</button>
+            <button id="btnShowCloze" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">Hiện tất cả</button>
+            <span id="clozeScore" class="text-xs font-medium ml-1"></span>
+          </div>
+        </section>
+
+        <!-- Mode 3: Active Recall & Diff -->
+        <section id="panelRecall" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-[var(--muted-foreground)]">Tự gõ lại nguyên văn để kiểm tra % thuộc bài. Ký hiệu toán có thể gõ bằng chữ (vd: <code>mu</code>/<code>muy</code>, <code>sigma</code>, <code>alpha</code>/<code>anpha</code>, <code>x ngang</code>, <code>H0</code>, <code>Ha</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>thuộc</code>, <code>căn</code>).</p>
+            <button id="btnPeekOriginal" class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0 ml-2">Xem/Ẩn bản gốc</button>
+          </div>
+          <div id="peekBox" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
+          <textarea id="recallInput" rows="7" spellcheck="false" placeholder="Gõ lại toàn bộ lời giải mẫu từ trí nhớ vào đây..." class="w-full p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm focus:outline-none focus:border-[var(--primary)]"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGradeRecall" class="text-xs px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Kiểm tra % thuộc bài</button>
+            <button id="btnClearRecall" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">Xóa trắng</button>
+            <span id="recallStats" class="text-xs font-semibold"></span>
+          </div>
+          <div id="recallMeterWrap" class="hidden space-y-1">
+            <div class="w-full h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+              <div id="recallMeterBar" class="h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div id="recallDiff" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm leading-relaxed space-y-2"></div>
+        </section>
+
+        <!-- Memory Tip Box -->
+        <div id="tipBox" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]"></div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const TEMPLATES = [
+      {
+        id: "bin-proof",
+        category: "5.3. Phân phối Nhị thức",
+        title: "Chứng minh phép thử Nhị thức (4 gạch đầu dòng) & Gọi biến",
+        cue: "Đề có n phép thử lặp lại giống nhau và độc lập, mỗi phép thử chỉ có 2 kết cục (đạt/không đạt, lỗi/không lỗi) với xác suất p không đổi; thường dùng khi n nhỏ hoặc đề yêu cầu chứng minh phép thử nhị thức.",
+        tip: "Nhớ cụm 4 từ khóa neo: [Giống nhau] → [Độc lập] → [2 xung khắc] → [p, 1-p không đổi]. Không đánh số 1,2,3,4 mà dùng 4 gạch đầu dòng!",
+        lines: [
+          "- Quan sát dãy gồm {{n}} phép thử {{giống nhau}}.",
+          "- Các phép thử {{độc lập}} nhau.",
+          "- Mỗi phép thử sinh ra {{2 biến cố xung khắc}} ({{khẳng định}} – {{phủ định}}).",
+          "- Xác suất thành công {{p}} và thất bại {{1 - p}} {{không đổi}} qua các lần thử.",
+          "Vậy đây là một {{phép thử nhị thức}}. Gọi biến ngẫu nhiên rời rạc {{X}} là ..., {{X ∈ {0, 1, ..., n}}}, {{X ~ Bin(n, p)}}."
+        ]
+      },
+      {
+        id: "bin-norm",
+        category: "5.3. Xấp xỉ Chuẩn",
+        title: "Đoạn văn Xấp xỉ phân phối Nhị thức bằng phân phối Chuẩn",
+        cue: "Cũng là phép thử Nhị thức nhưng n lớn thỏa n·p ≥ 5 và n(1 - p) ≥ 5 (ví dụ n = 100, p = 0,10), hoặc đề yêu cầu lập luận sử dụng phân phối chuẩn để xấp xỉ.",
+        tip: "Thuộc nguyên đoạn trong ngoặc kép của slide: điều kiện n·p ≥ 5 và n(1-p) ≥ 5 → μ, σ (giữ 2 chữ số thập phân) → yếu tố điều chỉnh tính liên tục 0,5.",
+        lines: [
+          "Với {{số lượt thử lớn}} và {{n · p = ... ≥ 5}}, {{n(1 - p) = ... ≥ 5}}.",
+          "Do đó ta dùng {{phân phối chuẩn}} để {{xấp xỉ}} phân phối nhị thức với {{μ = np}}, {{σ = √(np(1 - p))}} ({{giữ 2 chữ số thập phân}}), {{yếu tố điều chỉnh tính liên tục}} là {{0,5}} khi tính {{P(X = k) ≈ P(k - 0,5 ≤ X ≤ k + 0,5)}}.",
+          "Chuẩn hóa {{Z = (X - μ) / σ}}, vẽ {{đường cong hình chuông}} và {{gạch chéo miền diện tích}}, tra {{Bảng 1}} và kết luận."
+        ]
+      },
+      {
+        id: "ci-4steps",
+        category: "5.5. Thống kê suy diễn",
+        title: "Ước lượng khoảng tin cậy (4 bước & Câu kết luận chuẩn)",
+        cue: "Đề yêu cầu 'ước lượng...' trung bình μ với 'độ tin cậy (1 - α)100%' (90%, 95%, 99%); cho n, trung bình mẫu x̄, và σ (dùng z Bảng 1) hoặc s (dùng t Bảng A3).",
+        tip: "Câu kết luận bắt buộc có đủ 4 mảnh: [Vậy đại lượng trung bình (μ)] + [khoảng L đến U] + [đơn vị] + [với độ tin cậy (1-α)100%].",
+        lines: [
+          "Bước 1: {{Tóm tắt}} và {{chú thích đầy đủ ký hiệu}} (n, x̄, σ hoặc s, α, α/2).",
+          "Bước 2: Xác định {{z_{α/2}}} (Bảng 1) hoặc {{t_{α/2, n-1}}} (Bảng A3, bậc tự do df = n - 1, cột đuôi phải α/2).",
+          "Bước 3: Viết công thức {{(L, U) = x̄ ± z_{α/2} · σ / √n}} (hoặc {{t_{α/2, n-1} · s / √n}}), thay số tính L, U.",
+          "Bước 4 (Kết luận): Vậy {{[đại lượng trung bình (μ)]}} khoảng {{L}} đến {{U}} {{[đơn vị]}} với {{độ tin cậy (1 - α)100%}}."
+        ]
+      },
+      {
+        id: "ht-5steps",
+        category: "5.5. Thống kê suy diễn",
+        title: "Kiểm định giả thuyết thống kê (5 bước & 2 câu kết luận)",
+        cue: "Đề đưa ra tuyên bố / giả định μ₀ cần kiểm tra ('có khác / lớn hơn / nhỏ hơn μ₀ hay không?') kèm mức ý nghĩa α (hoặc độ tin cậy).",
+        tip: "Phân biệt 2 câu kết luận: Bác bỏ → 'có bằng chứng thống kê để cho rằng H_a đúng'. Không bác bỏ → 'Không đủ bằng chứng thống kê để bác bỏ H_0 (tạm thời chấp nhận H_0)'.",
+        lines: [
+          "Bước 1: Đặt {{giả thuyết không H_0}} và {{giả thuyết đối H_a}}.",
+          "Bước 2: Nêu {{độ tin cậy / mức ý nghĩa α}} và xác định {{giá trị tới hạn}} (z_α, z_{1-α}, z_{α/2}, z_{1-α/2} hoặc t_{α, n-1}, t_{α/2, n-1}).",
+          "Bước 3: Tính {{Test thống kê}} z = (x̄ - μ_0) / (σ / √n) (hoặc t = (x̄ - μ_0) / (s / √n)).",
+          "Bước 4: So sánh theo {{phương pháp giá trị tới hạn}} (hoặc so {{p-value với α}}).",
+          "Bước 5a (Nếu bác bỏ): {{Bác bỏ H_0}} (tức {{chấp nhận H_a}}): {{có bằng chứng thống kê}} để cho rằng {{H_a đúng}}.",
+          "Bước 5b (Nếu không bác bỏ): {{Không đủ bằng chứng thống kê}} để {{bác bỏ H_0}} ({{tạm thời chấp nhận H_0}})."
+        ]
+      },
+      {
+        id: "indep-cond",
+        category: "5.1. Xác suất cơ bản",
+        title: "Biến cố độc lập & Xác suất có điều kiện (4 ý + 3 câu hỏi)",
+        cue: "Phép thử tuần tự nhiều bước: nếu các bước độc lập (hoặc có hoàn lại) → biến cố tích P(A₁)·P(A₂); nếu chọn lần lượt KHÔNG hoàn lại làm thu gọn mẫu → xác suất có điều kiện giữ nguyên phân số chưa rút gọn.",
+        tip: "Mỗi câu tính xác suất đủ 4 ý: Câu hỏi → Gọi biến cố → Công thức + thay số + 4 chữ số thập phân → Kết luận (xác suất dùng [0,1], khả năng dùng %).",
+        lines: [
+          "1. {{Gọi biến cố thành phần}}: đặt ký hiệu theo cặp {{khẳng định – phủ định logic}} và nêu rõ xác suất từng biến cố: {{P(B_1) = 1 - P(A_1)}}.",
+          "2. {{Vẽ sơ đồ cây}}: thể hiện từng bước; với bài xác suất có điều kiện, ghi rõ {{P(A_2 | A_1)}} và {{giữ nguyên phân số chưa rút gọn}} theo {{không gian mẫu đã thu gọn}}.",
+          "3. Chia 2 mục: {{I) Biến cố tích}} và {{II) Biến cố tổng}}. Mỗi câu đủ 4 ý: {{Nêu câu hỏi}} → {{Gọi biến cố}} → {{Công thức + thay số + số thập phân (4 chữ số)}} → {{Kết luận}} ({{xác suất}} dùng số thập phân trong [0, 1], {{khả năng}} dùng %).",
+          "4. Biểu đồ & hàm phân bố (3 câu hỏi): (1) {{Biến ngẫu nhiên rời rạc X là gì?}} (2) {{X nhận các giá trị nào?}} (3) {{Xác suất của mỗi giá trị là bao nhiêu?}} Vẽ {{biểu đồ cột}} và viết {{hàm phân bố}} p(x_i)."
+        ]
+      },
+      {
+        id: "bayes",
+        category: "5.2. Đầy đủ & Bayes",
+        title: "Công thức xác suất đầy đủ & Định lý Bayes (5 bước)",
+        cue: "Tổng thể chia thành nhiều nhóm/cổng/máy (hệ đầy đủ H₁...Hₙ), biết P(Hᵢ) và P(Aⱼ|Hᵢ). Hỏi xác suất chung P(Aⱼ) → Đầy đủ; hỏi ngược 'Biết đã xảy ra Aⱼ, tính xác suất thuộc nhóm Hᵢ' → Bayes.",
+        tip: "Nhớ chiều mũi tên: Biến cố tích đi thuận (trái → phải), Bayes đi ngược (phải → trái). Không viết gọn bằng dấu ∑, không vẽ biểu đồ phân bố!",
+        lines: [
+          "1. Gọi biến cố: Nhóm đầy đủ {{H_1, ..., H_n}} (hoặc D_1, ..., D_k) kèm {{P(H_i)}} và biến cố kết quả {{A_1, A_2}} kèm {{P(A_j | H_i)}}.",
+          "2. Vẽ sơ đồ cây: Tầng 1 ghi {{P(H_i)}}, tầng 2 ghi đủ điều kiện {{P(A_j | H_i)}} ({{không vẽ biểu đồ phân bố xác suất}}).",
+          "3. Biến cố tích ({{chiều thuận trái → phải}}): {{P(H_i) · P(A_j | H_i)}}.",
+          "4. Công thức xác suất đầy đủ: Viết {{khai triển cộng tường minh}} các nhánh cùng kết quả A_j ({{không viết gọn bằng dấu ∑}}).",
+          "5. Định lý Bayes ({{chiều ngược phải → trái}}): {{P(H_i | A_j) = [P(H_i) · P(A_j | H_i)] / P(A_j)}} = {{Công thức nhân tổng quát}} / {{Công thức xác suất đầy đủ}}."
+        ]
+      },
+      {
+        id: "normal-dist",
+        category: "5.4. Phân phối Chuẩn",
+        title: "Lời giải mẫu: Phân phối Chuẩn (Dạng 1 & Dạng 2)",
+        cue: "Đề cho dữ liệu tuân theo phân phối chuẩn N(μ, σ²). Cho giá trị X hỏi xác suất P → Dạng 1; cho xác suất P ('tối đa/tối thiểu để xác suất...') hỏi giá trị X → Dạng 2.",
+        tip: "Dạng 1 PHẢI vẽ hình chuông & gạch chéo; Dạng 2 KHÔNG cần vẽ hình, dùng diện tích đuôi bên trái P (nếu P < 0,5 tra 1 - P rồi đổi dấu -z).",
+        lines: [
+          "Dạng 1 (cho X tìm P): Ta có {{X ~ N(μ, σ^2)}}. Chuẩn hóa {{Z = (X - μ) / σ}}.",
+          "(Vẽ đường cong hình chuông, đánh dấu giá trị z và {{gạch chéo miền diện tích}} cần tính).",
+          "Biến đổi về dạng {{P(Z ≤ z)}}, tra {{Bảng 1}}, suy ra xác suất và kết luận: Vậy xác suất ... là ... (khả năng là ...%).",
+          "Dạng 2 (cho P tìm X): Tìm giá trị Z tương ứng với {{phần diện tích ở đuôi bên trái là P}} (nếu P < 0,5 tra 1 - P rồi đổi dấu -z). {{Tra ngược Bảng 1}} (không cần vẽ hình) ta được Z = z.",
+          "Giải {{z = (X - μ) / σ}} ⇒ {{X = μ + z · σ}}, kết luận giá trị cần tìm."
+        ]
+      },
+      {
+        id: "other-dist",
+        category: "5.4. Poisson / Mũ / Đều / Siêu bội",
+        title: "Lời giải mẫu: Phân phối Poisson, Mũ, Đều, Siêu bội",
+        cue: "Poisson: đếm số lần xảy ra trong khoảng thời gian/không gian. Mũ: khoảng thời gian giữa 2 lần liên tiếp (μ_Mũ = 1/μ_Poisson). Đều: liên tục trên [a, b]. Siêu bội: chọn n phần tử không hoàn lại từ N + M.",
+        tip: "Luôn quy đổi tham số μ về đúng đơn vị thời gian đề hỏi trước khi gọi biến X và viết công thức tổng quát.",
+        lines: [
+          "Bước 1 ({{Quy đổi tham số}} nếu cần): Trong [đơn vị mới] trung bình có μ' = ... lần xảy ra (với Mũ: thời gian trung bình giữa 2 lần liên tiếp là μ = 1 / μ_Poisson).",
+          "Bước 2 (Gọi biến & nêu phân phối): Gọi biến ngẫu nhiên {{X}} là ..., {{X ~ P(μ')}} / {{X ~ Exp(μ)}} / {{X ~ U(a, b)}} / {{X ~ Hyper(N, M, n)}}.",
+          "Bước 3 (Công thức tổng quát & thay số): Viết {{công thức gốc}} → {{thay số}} → bấm máy tính kết quả (4 chữ số thập phân).",
+          "Bước 4 (Kết luận): Vậy xác suất ... là ... (khả năng là ...%)."
+        ]
+      }
+    ];
+
+    const state = {
+      activeId: TEMPLATES[0].id,
+      mode: "vanish",
+      vanishLevel: 35,
+      shuffleSeed: 1,
+      mastered: JSON.parse(localStorage.getItem("xstk_mastered") || "{}"),
+      scores: JSON.parse(localStorage.getItem("xstk_scores") || "{}")
+    };
+
+    function getActive() {
+      return TEMPLATES.find(t => t.id === state.activeId) || TEMPLATES[0];
+    }
+
+    function stripMarkers(line) {
+      return line.replace(/\{\{(.*?)\}\}/g, "$1");
+    }
+
+    function firstLetterCue(text) {
+      return text.split(/(\s+)/).map(tok => {
+        if (/^\s+$/.test(tok) || tok.length <= 1) return tok;
+        return tok[0] + tok.slice(1).replace(/[A-Za-zÀ-ỹ0-9]/g, "_");
+      }).join("");
+    }
+
+    function hashStr(s) {
+      let h = state.shuffleSeed * 2654435761;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      return Math.abs(h);
+    }
+
+    function renderProgress() {
+      const doneCount = TEMPLATES.filter(t => state.mastered[t.id] || (state.scores[t.id] || 0) >= 85).length;
+      const avgPct = Math.round(TEMPLATES.reduce((sum, t) => sum + (state.mastered[t.id] ? Math.max(85, state.scores[t.id] || 100) : (state.scores[t.id] || 0)), 0) / TEMPLATES.length);
+      document.getElementById("progressText").textContent = `${avgPct}% (${doneCount} / ${TEMPLATES.length} mẫu ≥ 85%)`;
+      document.getElementById("progressBar").style.width = `${avgPct}%`;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("templateList");
+      list.innerHTML = "";
+      TEMPLATES.forEach((t, idx) => {
+        const isActive = t.id === state.activeId;
+        const sc = state.scores[t.id];
+        const isDone = !!state.mastered[t.id] || (sc || 0) >= 85;
+        const badge = sc !== undefined ? `${sc}%` : (isDone ? "✓" : "");
+        const btn = document.createElement("button");
+        btn.className = `text-left px-3 py-2 rounded-lg border text-xs transition-colors shrink-0 md:shrink cursor-pointer ${
+          isActive
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+            : "bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]"
+        }`;
+        btn.innerHTML = `<div class="flex items-center justify-between gap-2">
+          <span class="truncate">${idx + 1}. ${t.title.replace("Lời giải mẫu: ", "").split("(")[0].trim()}</span>
+          <span class="tabular-nums opacity-85">${badge}</span>
+        </div>`;
+        btn.onclick = () => {
+          state.activeId = t.id;
+          renderAll();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function renderHeader() {
+      const t = getActive();
+      document.getElementById("tplCategory").textContent = t.category;
+      document.getElementById("tplTitle").textContent = t.title;
+      document.getElementById("cueBox").innerHTML = `<strong class="text-[var(--primary)]">Dấu hiệu nhận biết khi đọc đề:</strong> ${t.cue}`;
+      document.getElementById("tipBox").innerHTML = `<strong>Mẹo nhớ nhanh:</strong> ${t.tip}`;
+
+      const btn = document.getElementById("btnToggleMastered");
+      const done = !!state.mastered[t.id];
+      btn.textContent = done ? "✓ Đã thuộc (bấm để ôn lại)" : "Đánh dấu đã thuộc";
+      btn.className = `text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer transition-colors ${
+        done
+          ? "bg-[var(--success)] text-white border-[var(--success)]"
+          : "border-[var(--border)] hover:border-[var(--primary)]"
+      }`;
+    }
+
+    function renderModeTabs() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer border ${
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+            : "bg-[var(--background)] border-[var(--border)]"
+        }`;
+      });
+      document.getElementById("panelVanish").classList.toggle("hidden", state.mode !== "vanish");
+      document.getElementById("panelCloze").classList.toggle("hidden", state.mode !== "cloze");
+      document.getElementById("panelRecall").classList.toggle("hidden", state.mode !== "recall");
+    }
+
+    function renderVanish() {
+      document.querySelectorAll(".lvl-btn").forEach(btn => {
+        const active = String(btn.dataset.level) === String(state.vanishLevel);
+        btn.className = `lvl-btn text-xs px-2.5 py-1 rounded border cursor-pointer ${
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+            : "bg-[var(--card)] border-[var(--border)]"
+        }`;
+      });
+
+      const container = document.getElementById("vanishContent");
+      container.innerHTML = "";
+      const t = getActive();
+
+      t.lines.forEach((rawLine, li) => {
+        const p = document.createElement("p");
+        p.className = "p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]";
+        const plain = stripMarkers(rawLine);
+
+        if (state.vanishLevel === 0) {
+          p.innerHTML = rawLine.replace(/\{\{(.*?)\}\}/g, '<strong class="text-[var(--primary)]">$1</strong>');
+        } else if (state.vanishLevel === "cue" || state.vanishLevel === 100) {
+          const words = plain.split(/(\s+)/);
+          words.forEach((w, wi) => {
+            if (/^\s+$/.test(w)) {
+              p.appendChild(document.createTextNode(w));
+            } else {
+              const span = document.createElement("span");
+              span.className = state.vanishLevel === "cue" ? "blank-chip cue" : "blank-chip";
+              span.textContent = state.vanishLevel === "cue" ? firstLetterCue(w) : w;
+              span.dataset.orig = w;
+              span.onclick = () => {
+                span.textContent = span.dataset.orig;
+                span.classList.remove("cue");
+                span.classList.add("revealed");
+              };
+              p.appendChild(span);
+            }
+          });
+        } else {
+          const pct = Number(state.vanishLevel);
+          const words = plain.split(/(\s+)/);
+          words.forEach((w, wi) => {
+            if (/^\s+$/.test(w) || w.length <= 1) {
+              p.appendChild(document.createTextNode(w));
+            } else {
+              const shouldHide = (hashStr(`${li}-${wi}-${w}`) % 100) < pct;
+              if (!shouldHide) {
+                p.appendChild(document.createTextNode(w));
+              } else {
+                const span = document.createElement("span");
+                span.className = "blank-chip";
+                span.textContent = w;
+                span.onclick = () => span.classList.add("revealed");
+                p.appendChild(span);
+              }
+            }
+          });
+        }
+        container.appendChild(p);
+      });
+    }
+
+    function renderCloze() {
+      const container = document.getElementById("clozeContent");
+      container.innerHTML = "";
+      document.getElementById("clozeScore").textContent = "";
+      const t = getActive();
+
+      t.lines.forEach(rawLine => {
+        const p = document.createElement("p");
+        p.className = "p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]";
+        const parts = rawLine.split(/(\{\{.*?\}\})/g);
+        parts.forEach(part => {
+          if (part.startsWith("{{") && part.endsWith("}}")) {
+            const ans = part.slice(2, -2);
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.dataset.answer = ans;
+            inp.placeholder = "...";
+            inp.style.width = `${Math.min(28, Math.max(8, ans.length + 2))}ch`;
+            inp.className = "cloze-input inline-block mx-1 px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)] focus:outline-none focus:border-[var(--primary)]";
+            p.appendChild(inp);
+          } else {
+            p.appendChild(document.createTextNode(part));
+          }
+        });
+        container.appendChild(p);
+      });
+    }
+
+    function renderRecall() {
+      const t = getActive();
+      const peek = document.getElementById("peekBox");
+      peek.innerHTML = t.lines.map(l => `<div>${stripMarkers(l)}</div>`).join("");
+      document.getElementById("recallDiff").classList.add("hidden");
+      document.getElementById("recallStats").textContent = "";
+    }
+
+    function canonicalizeText(str) {
+      let s = str.toLowerCase();
+      const replacements = [
+        [/x̄|x_?bar|x\s*ngang|x\s*trung\s*binh/g, " xngang "],
+        [/μ_?0|μ₀|muy\s*0|mu\s*0/g, " mu0 "],
+        [/μ'|mu'|muy'/g, " muphay "],
+        [/μ|muy/g, " mu "],
+        [/σ|xich\s*ma|sigma/g, " sigma "],
+        [/α\/2|anpha\/2|alpha\/2|anpha\s*chia\s*2|alpha\s*chia\s*2/g, " alpha2 "],
+        [/α|anpha|alpha/g, " alpha "],
+        [/β|be\s*ta|beta/g, " beta "],
+        [/h_?0|h₀/g, " h0 "],
+        [/h_?a/g, " ha "],
+        [/z_\{?α\/2\}?|z_\{?alpha\/2\}?|z\s*alpha\s*2|z\s*anpha\s*2/g, " zalpha2 "],
+        [/t_\{?α\/2,\s*n-1\}?|t\s*alpha\s*2\s*n-1/g, " talpha2 "],
+        [/√|can\s*bac\s*hai|can|sqrt/g, " can "],
+        [/≥|>=|lon\s*hon\s*hoac\s*bang/g, " >= "],
+        [/≤|<=|nho\s*hon\s*hoac\s*bang/g, " <= "],
+        [/≠|!=|khac/g, " != "],
+        [/≈|~=|xap\s*xi/g, " xapxi "],
+        [/∈|thuoc/g, " thuoc "],
+        [/~|tuan\s*theo/g, " tuantheo "],
+        [/∑|tong/g, " tong "],
+        [/→|⇒|->|=>|suy\s*ra/g, " suyra "],
+        [/·|×|\*/g, " nhan "],
+        [/[(),{}\[\]–—\-+]/g, " "]
+      ];
+      replacements.forEach(([re, rep]) => { s = s.replace(re, rep); });
+      return s;
+    }
+
+    function normalizeWord(w) {
+      return canonicalizeText(w)
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[.,;:!?"'“”_…]/g, "")
+        .trim();
+    }
+
+    function tokenizeForGrade(text) {
+      return canonicalizeText(text)
+        .split(/\s+/)
+        .map(w => ({ raw: w, norm: normalizeWord(w) }))
+        .filter(x => x.norm.length > 0 && !/^\.+$/.test(x.raw));
+    }
+
+    function gradeRecall() {
+      const t = getActive();
+      const targetText = t.lines.map(stripMarkers).join(" ");
+      const targetDisplayWords = targetText.split(/\s+/).filter(Boolean);
+      const userText = document.getElementById("recallInput").value.trim();
+
+      if (!userText) {
+        document.getElementById("recallStats").textContent = "Hãy gõ nội dung trước khi chấm.";
+        return;
+      }
+
+      const userTokens = tokenizeForGrade(userText);
+      const userBag = new Map();
+      userTokens.forEach(tok => userBag.set(tok.norm, (userBag.get(tok.norm) || 0) + 1));
+
+      let matched = 0;
+      let totalGradable = 0;
+      const htmlTokens = targetDisplayWords.map(tw => {
+        const subTokens = tokenizeForGrade(tw);
+        if (!subTokens.length) return `<span>${tw}</span>`;
+        totalGradable += subTokens.length;
+        let allHit = true;
+        subTokens.forEach(st => {
+          const rem = userBag.get(st.norm) || 0;
+          if (rem > 0) {
+            userBag.set(st.norm, rem - 1);
+            matched++;
+          } else {
+            allHit = false;
+          }
+        });
+        return allHit
+          ? `<span class="text-[var(--success)]">${tw}</span>`
+          : `<span class="text-[var(--error)] underline decoration-dashed font-semibold">${tw}</span>`;
+      });
+
+      const pct = totalGradable ? Math.round((matched / totalGradable) * 100) : 0;
+      state.scores[t.id] = Math.max(state.scores[t.id] || 0, pct);
+      if (pct >= 85) state.mastered[t.id] = true;
+      localStorage.setItem("xstk_scores", JSON.stringify(state.scores));
+      localStorage.setItem("xstk_mastered", JSON.stringify(state.mastered));
+      renderProgress();
+      renderSidebar();
+      renderHeader();
+
+      const statusMsg = pct >= 85 ? "Đạt chuẩn thuộc bài!" : "Còn thiếu các từ gạch chân màu đỏ.";
+      document.getElementById("recallStats").textContent = `Thuộc ${pct}% (${matched}/${totalGradable} từ) — ${statusMsg}`;
+      const meterWrap = document.getElementById("recallMeterWrap");
+      const meterBar = document.getElementById("recallMeterBar");
+      meterWrap.classList.remove("hidden");
+      meterBar.style.width = `${pct}%`;
+      meterBar.style.backgroundColor = pct >= 85 ? "var(--success)" : (pct >= 60 ? "var(--warning)" : "var(--error)");
+
+      const diffBox = document.getElementById("recallDiff");
+      diffBox.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] mb-1">Kết quả đối chiếu nguyên văn (xanh = đúng / chấp nhận tên chữ, đỏ = thiếu hoặc sai):</div><div>${htmlTokens.join(" ")}</div>`;
+      diffBox.classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderProgress();
+      renderSidebar();
+      renderHeader();
+      renderModeTabs();
+      renderVanish();
+      renderCloze();
+      renderRecall();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.mode = btn.dataset.mode;
+        renderModeTabs();
+      };
+    });
+
+    document.querySelectorAll(".lvl-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.vanishLevel = isNaN(btn.dataset.level) ? btn.dataset.level : Number(btn.dataset.level);
+        renderVanish();
+      };
+    });
+
+    document.getElementById("btnReshuffle").onclick = () => {
+      state.shuffleSeed++;
+      renderVanish();
+    };
+
+    document.getElementById("btnToggleMastered").onclick = () => {
+      state.mastered[state.activeId] = !state.mastered[state.activeId];
+      localStorage.setItem("xstk_mastered", JSON.stringify(state.mastered));
+      renderProgress();
+      renderSidebar();
+      renderHeader();
+    };
+
+    document.getElementById("btnNextUnlearned").onclick = () => {
+      const next = TEMPLATES.find(t => !state.mastered[t.id] && t.id !== state.activeId) || TEMPLATES.find(t => !state.mastered[t.id]);
+      if (next) {
+        state.activeId = next.id;
+        renderAll();
+      }
+    };
+
+    document.getElementById("btnCheckCloze").onclick = () => {
+      const inputs = document.querySelectorAll(".cloze-input");
+      let ok = 0;
+      inputs.forEach(inp => {
+        const expected = normalizeWord(inp.dataset.answer);
+        const got = normalizeWord(inp.value);
+        if (got === expected && got.length > 0) {
+          ok++;
+          inp.style.borderColor = "var(--success)";
+          inp.style.backgroundColor = "color-mix(in srgb, var(--success) 15%, transparent)";
+        } else {
+          inp.style.borderColor = "var(--error)";
+          inp.style.backgroundColor = "color-mix(in srgb, var(--error) 12%, transparent)";
+        }
+      });
+      const pct = inputs.length ? Math.round((ok / inputs.length) * 100) : 0;
+      document.getElementById("clozeScore").textContent = `Đúng ${ok} / ${inputs.length} chỗ trống (${pct}%)`;
+    };
+
+    document.getElementById("btnShowCloze").onclick = () => {
+      document.querySelectorAll(".cloze-input").forEach(inp => {
+        inp.value = inp.dataset.answer;
+        inp.style.borderColor = "var(--success)";
+      });
+    };
+
+    document.getElementById("btnPeekOriginal").onclick = () => {
+      document.getElementById("peekBox").classList.toggle("hidden");
+    };
+
+    document.getElementById("btnGradeRecall").onclick = gradeRecall;
+    document.getElementById("btnClearRecall").onclick = () => {
+      document.getElementById("recallInput").value = "";
+      document.getElementById("recallDiff").classList.add("hidden");
+      document.getElementById("recallStats").textContent = "";
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
