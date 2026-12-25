@@ -3,651 +3,785 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luyện Thuộc Nguyên Văn Khung Trình Bày XSTK</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <title>Ôn từng chút một</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root {
-      --background: #f8fafc;
+      --bg: #f6f5f0;
       --card: #ffffff;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
-      --border: #cbd5e1;
-      --card-border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-foreground: #ffffff;
-      --secondary: #e2e8f0;
-      --secondary-foreground: #1e293b;
-      --link: #2563eb;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
+      --text: #27272a;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #3b6e5c;
+      --accent-soft: #edf4f1;
+      --blank-bg: #eef2f0;
+      --blank-border: #8eb3a5;
     }
-    .blank-chip {
-      display: inline-block;
-      min-width: 3ch;
-      padding: 0 5px;
-      margin: 0 2px;
-      border-bottom: 2px dashed var(--primary);
-      background: color-mix(in srgb, var(--primary) 12%, transparent);
-      color: transparent;
-      border-radius: 4px;
+    body.dark {
+      --bg: #18181b;
+      --card: #222226;
+      --text: #ecece8;
+      --muted: #a1a1aa;
+      --border: #323238;
+      --accent: #7db8a2;
+      --accent-soft: #25332e;
+      --blank-bg: #2a3531;
+      --blank-border: #5c917e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
       cursor: pointer;
-      user-select: none;
       transition: all 0.15s ease;
     }
-    .blank-chip.cue {
-      color: var(--muted-foreground);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9em;
+    .ghost-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
     }
-    .blank-chip.revealed {
-      color: var(--foreground);
-      background: color-mix(in srgb, var(--success) 18%, transparent);
-      border-bottom-color: var(--success);
+    .ghost-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .card.fade {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+    h1 {
+      margin: 0 0 18px 0;
+      font-size: 21px;
+      line-height: 1.35;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .body {
+      font-size: 16px;
+      line-height: 1.8;
+    }
+    .body p {
+      margin: 0 0 12px 0;
+    }
+    .body p:last-child {
+      margin-bottom: 0;
+    }
+    .body ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .body li {
+      margin-bottom: 10px;
+    }
+    .body li:last-child {
+      margin-bottom: 0;
+    }
+    .note {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .plain {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .plain:empty {
+      display: none;
+    }
+    .plain-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+    .visual {
+      margin: 0 0 18px 0;
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .visual:empty {
+      display: none;
+    }
+    .visual svg {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      display: block;
+    }
+    .blank {
+      display: inline-block;
+      padding: 0 6px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: var(--blank-bg);
+      border-bottom: 1.5px dashed var(--blank-border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .blank.hidden-val {
+      color: transparent;
+      user-select: none;
+    }
+    .blank.hidden-val * {
+      visibility: hidden;
+    }
+    .blank.revealed {
+      background: var(--accent-soft);
+      border-bottom-color: var(--accent);
+      color: inherit;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .nav-btn.primary:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.75;
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
-  <div class="max-w-5xl mx-auto space-y-4">
-    <!-- Header & Progress -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="min-w-0">
-        <h1 class="text-lg font-bold tracking-tight">Luyện Thuộc Nguyên Văn — Khung Trình Bày XSTK</h1>
-        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          Chuẩn slide TS. Nguyễn Thị Huỳnh Trâm • Kết hợp Chunking + Ẩn chữ dần + Chữ cái đầu + Chép lại chấm lỗi
-        </p>
-      </div>
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="text-right">
-          <div class="text-xs text-[var(--muted-foreground)]">Mức độ thuộc chung</div>
-          <div id="progressText" class="text-sm font-semibold tabular-nums">0% (0 / 8 mẫu ≥ 85%)</div>
-        </div>
-        <div class="w-24 h-2 rounded-full bg-[var(--border)] overflow-hidden">
-          <div id="progressBar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Layout -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-      <!-- Sidebar / Template Selector -->
-      <aside class="md:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Lời giải mẫu (8)</span>
-          <button id="btnNextUnlearned" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Học mẫu chưa thuộc →</button>
-        </div>
-        <div id="templateList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible pb-1 md:pb-0"></div>
-      </aside>
-
-      <!-- Active Workspace -->
-      <main class="md:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 min-w-0">
-        <!-- Template Title + Mastery Toggle -->
-        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[var(--border)]">
-          <div class="min-w-0">
-            <span id="tplCategory" class="inline-block text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] mb-1"></span>
-            <h2 id="tplTitle" class="text-base font-bold leading-snug"></h2>
-          </div>
-          <button id="btnToggleMastered" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium cursor-pointer transition-colors"></button>
-        </div>
-
-        <!-- Recognition Cue Box -->
-        <div id="cueBox" class="p-3 rounded-lg bg-[var(--background)] border-l-4 border-[var(--primary)] border-y border-r border-[var(--border)] text-xs leading-relaxed"></div>
-
-        <!-- Mode Tabs -->
-        <div class="flex flex-wrap gap-1.5 border-b border-[var(--border)] pb-3">
-          <button data-mode="vanish" class="mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer">1. Ẩn chữ dần</button>
-          <button data-mode="cloze" class="mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer">2. Điền từ khóa</button>
-          <button data-mode="recall" class="mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer">3. Tự gõ &amp; Chấm lỗi</button>
-        </div>
-
-        <!-- Mode 1: Vanish / First-letter -->
-        <section id="panelVanish" class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs text-[var(--muted-foreground)] mr-1">Mức ẩn:</span>
-              <button data-level="0" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">0% (Đọc)</button>
-              <button data-level="35" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">35%</button>
-              <button data-level="70" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">70%</button>
-              <button data-level="cue" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">Chữ cái đầu</button>
-              <button data-level="100" class="lvl-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] cursor-pointer">100% (Trắng)</button>
-            </div>
-            <button id="btnReshuffle" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Đổi từ ẩn</button>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Mẹo: Nhẩm đọc thành tiếng cả câu rồi bấm vào ô bị che để tự kiểm tra từng chữ.</p>
-          <div id="vanishContent" class="space-y-2.5 text-sm leading-relaxed"></div>
-        </section>
-
-        <!-- Mode 2: Cloze Test -->
-        <section id="panelCloze" class="hidden space-y-3">
-          <p class="text-xs text-[var(--muted-foreground)]">Điền chính xác các từ khóa/công thức quan trọng hay bị trừ điểm nếu viết sai:</p>
-          <div id="clozeContent" class="space-y-2.5 text-sm leading-loose"></div>
-          <div class="flex flex-wrap items-center gap-2 pt-2">
-            <button id="btnCheckCloze" class="text-xs px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Kiểm tra đáp án</button>
-            <button id="btnShowCloze" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">Hiện tất cả</button>
-            <span id="clozeScore" class="text-xs font-medium ml-1"></span>
-          </div>
-        </section>
-
-        <!-- Mode 3: Active Recall & Diff -->
-        <section id="panelRecall" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <p class="text-xs text-[var(--muted-foreground)]">Tự gõ lại nguyên văn để kiểm tra % thuộc bài. Ký hiệu toán có thể gõ bằng chữ (vd: <code>mu</code>/<code>muy</code>, <code>sigma</code>, <code>alpha</code>/<code>anpha</code>, <code>x ngang</code>, <code>H0</code>, <code>Ha</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>thuộc</code>, <code>căn</code>).</p>
-            <button id="btnPeekOriginal" class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0 ml-2">Xem/Ẩn bản gốc</button>
-          </div>
-          <div id="peekBox" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5"></div>
-          <textarea id="recallInput" rows="7" spellcheck="false" placeholder="Gõ lại toàn bộ lời giải mẫu từ trí nhớ vào đây..." class="w-full p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm focus:outline-none focus:border-[var(--primary)]"></textarea>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btnGradeRecall" class="text-xs px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Kiểm tra % thuộc bài</button>
-            <button id="btnClearRecall" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">Xóa trắng</button>
-            <span id="recallStats" class="text-xs font-semibold"></span>
-          </div>
-          <div id="recallMeterWrap" class="hidden space-y-1">
-            <div class="w-full h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
-              <div id="recallMeterBar" class="h-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-          <div id="recallDiff" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm leading-relaxed space-y-2"></div>
-        </section>
-
-        <!-- Memory Tip Box -->
-        <div id="tipBox" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]"></div>
-      </main>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <button id="btnHide" class="ghost-btn" title="Ẩn các ý chính để tự nhẩm">Ẩn ý chính để nhẩm</button>
+      <button id="btnShuffle" class="ghost-btn" title="Xem một thẻ bất kỳ">Ngẫu nhiên</button>
+      <button id="btnTheme" class="ghost-btn" title="Đổi nền sáng / tối">Nền tối</button>
     </div>
+
+    <main id="card" class="card">
+      <div id="tag" class="tag"></div>
+      <h1 id="title"></h1>
+      <div id="visual" class="visual"></div>
+      <div id="body" class="body"></div>
+      <div id="plain" class="plain"></div>
+      <div id="note" class="note"></div>
+    </main>
+
+    <div class="nav">
+      <button id="btnPrev" class="nav-btn">← Trước</button>
+      <button id="btnNext" class="nav-btn primary">Tiếp →</button>
+    </div>
+
+    <div class="hint">Phím ← / → để chuyển thẻ • Bấm vào ô bị che để mở</div>
   </div>
 
   <script>
-    const TEMPLATES = [
+    const CARDS = [
       {
-        id: "bin-proof",
-        category: "5.3. Phân phối Nhị thức",
-        title: "Chứng minh phép thử Nhị thức (4 gạch đầu dòng) & Gọi biến",
-        cue: "Đề có n phép thử lặp lại giống nhau và độc lập, mỗi phép thử chỉ có 2 kết cục (đạt/không đạt, lỗi/không lỗi) với xác suất p không đổi; thường dùng khi n nhỏ hoặc đề yêu cầu chứng minh phép thử nhị thức.",
-        tip: "Nhớ cụm 4 từ khóa neo: [Giống nhau] → [Độc lập] → [2 xung khắc] → [p, 1-p không đổi]. Không đánh số 1,2,3,4 mà dùng 4 gạch đầu dòng!",
-        lines: [
-          "- Quan sát dãy gồm {{n}} phép thử {{giống nhau}}.",
-          "- Các phép thử {{độc lập}} nhau.",
-          "- Mỗi phép thử sinh ra {{2 biến cố xung khắc}} ({{khẳng định}} – {{phủ định}}).",
-          "- Xác suất thành công {{p}} và thất bại {{1 - p}} {{không đổi}} qua các lần thử.",
-          "Vậy đây là một {{phép thử nhị thức}}. Gọi biến ngẫu nhiên rời rạc {{X}} là ..., {{X ∈ {0, 1, ..., n}}}, {{X ~ Bin(n, p)}}."
-        ]
+        tag: "Lý thuyết",
+        title: "Phân loại dữ liệu (Sơ đồ 2A)",
+        svg: `<svg viewBox="0 0 460 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="180" y="8" width="100" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="230" y="28" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Dữ liệu</text>
+          <path d="M210 38 L105 64 M250 38 L345 64" stroke="var(--muted)" stroke-width="1.5"/>
+          <rect x="45" y="64" width="120" height="30" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="105" y="84" text-anchor="middle" fill="var(--text)" font-size="12.5">Định tính</text>
+          <rect x="285" y="64" width="120" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="345" y="84" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">Định lượng</text>
+          <path d="M325 94 L275 116 M365 94 L405 116" stroke="var(--muted)" stroke-width="1.5"/>
+          <rect x="218" y="116" width="110" height="28" rx="7" fill="var(--card)" stroke="var(--accent)" stroke-width="1.2"/>
+          <text x="273" y="134" text-anchor="middle" fill="var(--text)" font-size="12">Rời rạc (ℕ)</text>
+          <rect x="342" y="116" width="110" height="28" rx="7" fill="var(--card)" stroke="var(--accent)" stroke-width="1.2"/>
+          <text x="397" y="134" text-anchor="middle" fill="var(--text)" font-size="12">Liên tục (ℝ)</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Định tính:</strong> nhãn phân loại, không tính toán được [[(kể cả mã số, số điện thoại)]].</li>
+          <li><strong>Định lượng rời rạc:</strong> đếm được, [[$X \\in \\mathbb{N}$]].</li>
+          <li><strong>Định lượng liên tục:</strong> đo được trên một khoảng, [[$X \\in \\mathbb{R}$]].</li>
+        </ul>`,
+        plain: `<strong>Định tính</strong> = tên gọi (nam/nữ, SĐT). <strong>Rời rạc ($\\mathbb{N}$)</strong> = đếm 0, 1, 2, 3... (số máy, số người). <strong>Liên tục ($\\mathbb{R}$)</strong> = đo được số lẻ (1,75m; 36,5°C).`,
+        note: "Mẹo: thử thêm số thập phân vào sau — có nghĩa là liên tục, vô nghĩa là rời rạc."
       },
       {
-        id: "bin-norm",
-        category: "5.3. Xấp xỉ Chuẩn",
-        title: "Đoạn văn Xấp xỉ phân phối Nhị thức bằng phân phối Chuẩn",
-        cue: "Cũng là phép thử Nhị thức nhưng n lớn thỏa n·p ≥ 5 và n(1 - p) ≥ 5 (ví dụ n = 100, p = 0,10), hoặc đề yêu cầu lập luận sử dụng phân phối chuẩn để xấp xỉ.",
-        tip: "Thuộc nguyên đoạn trong ngoặc kép của slide: điều kiện n·p ≥ 5 và n(1-p) ≥ 5 → μ, σ (giữ 2 chữ số thập phân) → yếu tố điều chỉnh tính liên tục 0,5.",
-        lines: [
-          "Với {{số lượt thử lớn}} và {{n · p = ... ≥ 5}}, {{n(1 - p) = ... ≥ 5}}.",
-          "Do đó ta dùng {{phân phối chuẩn}} để {{xấp xỉ}} phân phối nhị thức với {{μ = np}}, {{σ = √(np(1 - p))}} ({{giữ 2 chữ số thập phân}}), {{yếu tố điều chỉnh tính liên tục}} là {{0,5}} khi tính {{P(X = k) ≈ P(k - 0,5 ≤ X ≤ k + 0,5)}}.",
-          "Chuẩn hóa {{Z = (X - μ) / σ}}, vẽ {{đường cong hình chuông}} và {{gạch chéo miền diện tích}}, tra {{Bảng 1}} và kết luận."
-        ]
+        tag: "Lý thuyết",
+        title: "7 mô hình phân phối (Sơ đồ 2B)",
+        svg: `<svg viewBox="0 0 460 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="10" width="205" height="105" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
+          <text x="116" y="30" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="600">Rời rạc (Cột tách rời)</text>
+          <rect x="52" y="72" width="18" height="28" rx="3" fill="var(--accent)" opacity="0.65"/>
+          <rect x="84" y="50" width="18" height="50" rx="3" fill="var(--accent)" opacity="0.85"/>
+          <rect x="116" y="42" width="18" height="58" rx="3" fill="var(--accent)"/>
+          <rect x="148" y="64" width="18" height="36" rx="3" fill="var(--accent)" opacity="0.7"/>
+          <line x1="38" y1="100" x2="188" y2="100" stroke="var(--muted)" stroke-width="1.2"/>
+          <rect x="241" y="10" width="205" height="105" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
+          <text x="343" y="30" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="600">Liên tục (Đường cong liền)</text>
+          <path d="M265 100 C295 100, 310 44, 343 44 C376 44, 391 100, 421 100 Z" fill="var(--accent)" opacity="0.2"/>
+          <path d="M265 100 C295 100, 310 44, 343 44 C376 44, 391 100, 421 100" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <line x1="258" y1="100" x2="428" y2="100" stroke="var(--muted)" stroke-width="1.2"/>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Rời rạc:</strong> [[Bernoulli $\\text{Ber}(p)$]], [[Nhị thức $\\text{Bin}(n, p)$]], [[Poisson $P(\\mu)$]], [[Siêu bội $\\text{Hyper}(N, M, n)$]].</li>
+          <li><strong>Liên tục:</strong> [[Chuẩn $N(\\mu, \\sigma^2)$]], [[Đều $U(a, b)$]], [[Mũ $\\text{Exp}(\\mu)$]].</li>
+        </ul>`,
+        plain: `Mỗi cái tên chỉ là <strong>1 công thức tính xác suất</strong> ứng với 1 tình huống đề bài. Nhớ 3 cái liên tục (Chuẩn, Đều, Mũ), còn lại 4 cái là rời rạc.`,
+        note: "Chỉ cần nhớ 3 liên tục là Chuẩn – Đều – Mũ; 4 cái còn lại là rời rạc."
       },
       {
-        id: "ci-4steps",
-        category: "5.5. Thống kê suy diễn",
-        title: "Ước lượng khoảng tin cậy (4 bước & Câu kết luận chuẩn)",
-        cue: "Đề yêu cầu 'ước lượng...' trung bình μ với 'độ tin cậy (1 - α)100%' (90%, 95%, 99%); cho n, trung bình mẫu x̄, và σ (dùng z Bảng 1) hoặc s (dùng t Bảng A3).",
-        tip: "Câu kết luận bắt buộc có đủ 4 mảnh: [Vậy đại lượng trung bình (μ)] + [khoảng L đến U] + [đơn vị] + [với độ tin cậy (1-α)100%].",
-        lines: [
-          "Bước 1: {{Tóm tắt}} và {{chú thích đầy đủ ký hiệu}} (n, x̄, σ hoặc s, α, α/2).",
-          "Bước 2: Xác định {{z_{α/2}}} (Bảng 1) hoặc {{t_{α/2, n-1}}} (Bảng A3, bậc tự do df = n - 1, cột đuôi phải α/2).",
-          "Bước 3: Viết công thức {{(L, U) = x̄ ± z_{α/2} · σ / √n}} (hoặc {{t_{α/2, n-1} · s / √n}}), thay số tính L, U.",
-          "Bước 4 (Kết luận): Vậy {{[đại lượng trung bình (μ)]}} khoảng {{L}} đến {{U}} {{[đơn vị]}} với {{độ tin cậy (1 - α)100%}}."
-        ]
+        tag: "Lý thuyết",
+        title: "Phân loại bài toán xác suất (Sơ đồ 1)",
+        svg: `<svg viewBox="0 0 460 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="175" y="6" width="110" height="28" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="230" y="24" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">Phép thử</text>
+          <path d="M205 34 L95 58 M255 34 L335 58" stroke="var(--muted)" stroke-width="1.4"/>
+          <rect x="30" y="58" width="130" height="30" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.4"/>
+          <text x="95" y="77" text-anchor="middle" fill="var(--text)" font-size="12">Loại trừ (Venn)</text>
+          <rect x="270" y="58" width="130" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+          <text x="335" y="77" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Tuần tự</text>
+          <path d="M310 88 L235 114 M360 88 L395 114" stroke="var(--muted)" stroke-width="1.4"/>
+          <rect x="165" y="114" width="140" height="34" rx="8" fill="var(--card)" stroke="var(--accent)" stroke-width="1.2"/>
+          <text x="235" y="130" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">Độc lập</text>
+          <text x="235" y="143" text-anchor="middle" fill="var(--muted)" font-size="10.5">(Cây / Nhị thức)</text>
+          <rect x="320" y="114" width="130" height="34" rx="8" fill="var(--card)" stroke="var(--accent)" stroke-width="1.2"/>
+          <text x="385" y="130" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">Phụ thuộc</text>
+          <text x="385" y="143" text-anchor="middle" fill="var(--muted)" font-size="10.5">(Điều kiện / Bayes)</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Hành động loại trừ:</strong> [[quy tắc cộng tổng quát]] &amp; [[biểu đồ Venn]].</li>
+          <li><strong>Tuần tự độc lập:</strong> [[quy tắc nhân, cộng]] (nếu 2 kết cục xung khắc, $p$ không đổi $\\to$ [[Nhị thức]]).</li>
+          <li><strong>Tuần tự phụ thuộc:</strong> rút lần lượt không hoàn lại $\\to$ [[XS điều kiện]]; chọn 1 nguồn rồi xét kết quả $\\to$ [[XS đầy đủ &amp; Bayes]].</li>
+        </ul>`,
+        plain: `Đọc đề chỉ hỏi 2 câu: (1) Đang xét 2 nhóm giao nhau trên cùng 1 người? $\\to$ <strong>Venn</strong>. (2) Làm từng bước liên tiếp? Nếu bước sau không bị ảnh hưởng $\\to$ <strong>Độc lập</strong>; nếu bị ảnh hưởng $\\to$ <strong>Điều kiện / Bayes</strong>.`,
+        note: "Đọc đề chỉ cần xác định đúng 1 trong 3 nhánh này là biết ngay cách giải."
       },
       {
-        id: "ht-5steps",
-        category: "5.5. Thống kê suy diễn",
-        title: "Kiểm định giả thuyết thống kê (5 bước & 2 câu kết luận)",
-        cue: "Đề đưa ra tuyên bố / giả định μ₀ cần kiểm tra ('có khác / lớn hơn / nhỏ hơn μ₀ hay không?') kèm mức ý nghĩa α (hoặc độ tin cậy).",
-        tip: "Phân biệt 2 câu kết luận: Bác bỏ → 'có bằng chứng thống kê để cho rằng H_a đúng'. Không bác bỏ → 'Không đủ bằng chứng thống kê để bác bỏ H_0 (tạm thời chấp nhận H_0)'.",
-        lines: [
-          "Bước 1: Đặt {{giả thuyết không H_0}} và {{giả thuyết đối H_a}}.",
-          "Bước 2: Nêu {{độ tin cậy / mức ý nghĩa α}} và xác định {{giá trị tới hạn}} (z_α, z_{1-α}, z_{α/2}, z_{1-α/2} hoặc t_{α, n-1}, t_{α/2, n-1}).",
-          "Bước 3: Tính {{Test thống kê}} z = (x̄ - μ_0) / (σ / √n) (hoặc t = (x̄ - μ_0) / (s / √n)).",
-          "Bước 4: So sánh theo {{phương pháp giá trị tới hạn}} (hoặc so {{p-value với α}}).",
-          "Bước 5a (Nếu bác bỏ): {{Bác bỏ H_0}} (tức {{chấp nhận H_a}}): {{có bằng chứng thống kê}} để cho rằng {{H_a đúng}}.",
-          "Bước 5b (Nếu không bác bỏ): {{Không đủ bằng chứng thống kê}} để {{bác bỏ H_0}} ({{tạm thời chấp nhận H_0}})."
-        ]
+        tag: "Lý thuyết",
+        title: "3 lưu ý biến ngẫu nhiên liên tục",
+        svg: `<svg viewBox="0 0 460 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M165 102 L165 44 C195 26, 235 26, 265 44 L265 102 Z" fill="var(--accent)" opacity="0.25"/>
+          <path d="M55 102 C110 102, 145 22, 215 22 C285 22, 320 102, 375 102" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+          <line x1="40" y1="102" x2="415" y2="102" stroke="var(--muted)" stroke-width="1.4"/>
+          <line x1="165" y1="44" x2="165" y2="102" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="265" y1="44" x2="265" y2="102" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="165" y="118" text-anchor="middle" fill="var(--text)" font-size="12">a</text>
+          <text x="265" y="118" text-anchor="middle" fill="var(--text)" font-size="12">b</text>
+          <text x="215" y="75" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Diện tích = P(a ≤ X ≤ b)</text>
+          <circle cx="335" cy="102" r="4" fill="var(--muted)"/>
+          <line x1="335" y1="84" x2="335" y2="102" stroke="var(--muted)" stroke-width="1.2"/>
+          <text x="335" y="78" text-anchor="middle" fill="var(--muted)" font-size="11">P(X = x₀) = 0</text>
+        </svg>`,
+        body: `<ul>
+          <li>Luôn viết trên [[một khoảng $[a, b]$]].</li>
+          <li>Xác suất là [[diện tích dưới đường cong]] hàm mật độ trên đoạn $[a, b]$.</li>
+          <li>Xác suất tại [[một điểm cụ thể luôn bằng $0$]]: [[$P(X = x_0) = 0$]].</li>
+        </ul>`,
+        plain: `Với số đo liên tục (thời gian, cân nặng), hỏi <em>đúng chằn chặn</em> 1 con số (vd: đúng 130,0000 phút) thì xác suất luôn $= 0$. Chỉ tính được trong <strong>1 khoảng</strong> từ $a$ đến $b$.`,
+        note: "Vì $P(X = x_0) = 0$ nên biến liên tục không phân biệt dấu $<$ hay $\\le$."
       },
       {
-        id: "indep-cond",
-        category: "5.1. Xác suất cơ bản",
-        title: "Biến cố độc lập & Xác suất có điều kiện (4 ý + 3 câu hỏi)",
-        cue: "Phép thử tuần tự nhiều bước: nếu các bước độc lập (hoặc có hoàn lại) → biến cố tích P(A₁)·P(A₂); nếu chọn lần lượt KHÔNG hoàn lại làm thu gọn mẫu → xác suất có điều kiện giữ nguyên phân số chưa rút gọn.",
-        tip: "Mỗi câu tính xác suất đủ 4 ý: Câu hỏi → Gọi biến cố → Công thức + thay số + 4 chữ số thập phân → Kết luận (xác suất dùng [0,1], khả năng dùng %).",
-        lines: [
-          "1. {{Gọi biến cố thành phần}}: đặt ký hiệu theo cặp {{khẳng định – phủ định logic}} và nêu rõ xác suất từng biến cố: {{P(B_1) = 1 - P(A_1)}}.",
-          "2. {{Vẽ sơ đồ cây}}: thể hiện từng bước; với bài xác suất có điều kiện, ghi rõ {{P(A_2 | A_1)}} và {{giữ nguyên phân số chưa rút gọn}} theo {{không gian mẫu đã thu gọn}}.",
-          "3. Chia 2 mục: {{I) Biến cố tích}} và {{II) Biến cố tổng}}. Mỗi câu đủ 4 ý: {{Nêu câu hỏi}} → {{Gọi biến cố}} → {{Công thức + thay số + số thập phân (4 chữ số)}} → {{Kết luận}} ({{xác suất}} dùng số thập phân trong [0, 1], {{khả năng}} dùng %).",
-          "4. Biểu đồ & hàm phân bố (3 câu hỏi): (1) {{Biến ngẫu nhiên rời rạc X là gì?}} (2) {{X nhận các giá trị nào?}} (3) {{Xác suất của mỗi giá trị là bao nhiêu?}} Vẽ {{biểu đồ cột}} và viết {{hàm phân bố}} p(x_i)."
-        ]
+        tag: "Lý thuyết",
+        title: "Phân biệt Độc lập và Xung khắc",
+        svg: `<svg viewBox="0 0 460 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="10" width="205" height="100" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="116" y="28" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Xung khắc (Tách rời)</text>
+          <circle cx="80" cy="68" r="26" fill="var(--accent)" opacity="0.2" stroke="var(--accent)" stroke-width="1.5"/>
+          <circle cx="152" cy="68" r="26" fill="var(--accent)" opacity="0.2" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="80" y="72" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">A</text>
+          <text x="152" y="72" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">B</text>
+          <rect x="241" y="10" width="205" height="100" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="343" y="28" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Độc lập (Có phần giao)</text>
+          <circle cx="323" cy="68" r="26" fill="var(--accent)" opacity="0.18" stroke="var(--accent)" stroke-width="1.5"/>
+          <circle cx="363" cy="68" r="26" fill="var(--accent)" opacity="0.18" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="310" y="72" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">A</text>
+          <text x="376" y="72" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">B</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Xung khắc:</strong> không thể cùng xảy ra trong 1 phép thử $\\to$ [[$P(A \\cap B) = 0$]].</li>
+          <li><strong>Độc lập:</strong> cái này không đổi xác suất cái kia $\\to$ [[$P(A \\cap B) = P(A) \\cdot P(B)$]].</li>
+        </ul>`,
+        plain: `<strong>$A \\cap B$</strong> = cả $A$ và $B$ cùng xảy ra. <strong>Xung khắc</strong> = có $A$ thì không thể có $B$ (nên cùng xảy ra $= 0$). <strong>Độc lập</strong> = $A$ với $B$ mạnh ai nấy chạy (nên cùng xảy ra = nhân nhau).`,
+        note: "Giữa các lượt thử là độc lập; 2 kết cục trong cùng 1 lượt thử là xung khắc."
       },
       {
-        id: "bayes",
-        category: "5.2. Đầy đủ & Bayes",
-        title: "Công thức xác suất đầy đủ & Định lý Bayes (5 bước)",
-        cue: "Tổng thể chia thành nhiều nhóm/cổng/máy (hệ đầy đủ H₁...Hₙ), biết P(Hᵢ) và P(Aⱼ|Hᵢ). Hỏi xác suất chung P(Aⱼ) → Đầy đủ; hỏi ngược 'Biết đã xảy ra Aⱼ, tính xác suất thuộc nhóm Hᵢ' → Bayes.",
-        tip: "Nhớ chiều mũi tên: Biến cố tích đi thuận (trái → phải), Bayes đi ngược (phải → trái). Không viết gọn bằng dấu ∑, không vẽ biểu đồ phân bố!",
-        lines: [
-          "1. Gọi biến cố: Nhóm đầy đủ {{H_1, ..., H_n}} (hoặc D_1, ..., D_k) kèm {{P(H_i)}} và biến cố kết quả {{A_1, A_2}} kèm {{P(A_j | H_i)}}.",
-          "2. Vẽ sơ đồ cây: Tầng 1 ghi {{P(H_i)}}, tầng 2 ghi đủ điều kiện {{P(A_j | H_i)}} ({{không vẽ biểu đồ phân bố xác suất}}).",
-          "3. Biến cố tích ({{chiều thuận trái → phải}}): {{P(H_i) · P(A_j | H_i)}}.",
-          "4. Công thức xác suất đầy đủ: Viết {{khai triển cộng tường minh}} các nhánh cùng kết quả A_j ({{không viết gọn bằng dấu ∑}}).",
-          "5. Định lý Bayes ({{chiều ngược phải → trái}}): {{P(H_i | A_j) = [P(H_i) · P(A_j | H_i)] / P(A_j)}} = {{Công thức nhân tổng quát}} / {{Công thức xác suất đầy đủ}}."
-        ]
+        tag: "Xác suất",
+        title: "Sơ đồ cây — Biến cố tích (I)",
+        svg: `<svg viewBox="0 0 460 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="70" r="5" fill="var(--accent)"/>
+          <path d="M45 68 L155 36 M45 72 L155 104" stroke="var(--accent)" stroke-width="1.8"/>
+          <text x="95" y="42" fill="var(--text)" font-size="11.5">P(A₁)</text>
+          <text x="95" y="108" fill="var(--text)" font-size="11.5">P(B₁)</text>
+          <circle cx="160" cy="36" r="4" fill="var(--accent)"/>
+          <circle cx="160" cy="104" r="4" fill="var(--accent)"/>
+          <path d="M164 34 L295 18 M164 38 L295 54 M164 102 L295 86 M164 106 L295 122" stroke="var(--muted)" stroke-width="1.5"/>
+          <text x="305" y="22" fill="var(--text)" font-size="12"><tspan font-weight="600" fill="var(--accent)">A</tspan> (Đ – Đ) → nhân dọc nhánh</text>
+          <text x="305" y="58" fill="var(--text)" font-size="12"><tspan font-weight="600" fill="var(--accent)">B</tspan> (Đ – K)</text>
+          <text x="305" y="90" fill="var(--text)" font-size="12"><tspan font-weight="600" fill="var(--accent)">C</tspan> (K – Đ)</text>
+          <text x="305" y="126" fill="var(--text)" font-size="12"><tspan font-weight="600" fill="var(--accent)">D</tspan> (K – K)</text>
+        </svg>`,
+        body: `<p>Đi dọc theo từng nhánh từ trái sang phải rồi <strong>nhân lại</strong>:</p>
+        <ul>
+          <li>Độc lập: [[$P(A_1) \\cdot P(A_2)$]].</li>
+          <li>Không hoàn lại: [[$P(A_1) \\cdot P(A_2 \\mid A_1)$]] (nhánh sau mẫu giảm 1, [[giữ nguyên phân số]]).</li>
+        </ul>`,
+        plain: `<strong>$P(\\dots)$</strong> = xác suất của biến cố đó. <strong>Dấu $|$</strong> đọc là <em>"khi đã biết"</em>. Ví dụ $P(A_2 \\mid A_1)$ = xác suất máy 2 thành công <em>khi đã biết</em> máy 1 thành công (tổng số máy giảm đi 1).`,
+        note: "2 bước cho 4 nhánh tích: (Đ–Đ), (Đ–K), (K–Đ), (K–K). Đáp số cuối đổi ra số thập phân 4 chữ số."
       },
       {
-        id: "normal-dist",
-        category: "5.4. Phân phối Chuẩn",
-        title: "Lời giải mẫu: Phân phối Chuẩn (Dạng 1 & Dạng 2)",
-        cue: "Đề cho dữ liệu tuân theo phân phối chuẩn N(μ, σ²). Cho giá trị X hỏi xác suất P → Dạng 1; cho xác suất P ('tối đa/tối thiểu để xác suất...') hỏi giá trị X → Dạng 2.",
-        tip: "Dạng 1 PHẢI vẽ hình chuông & gạch chéo; Dạng 2 KHÔNG cần vẽ hình, dùng diện tích đuôi bên trái P (nếu P < 0,5 tra 1 - P rồi đổi dấu -z).",
-        lines: [
-          "Dạng 1 (cho X tìm P): Ta có {{X ~ N(μ, σ^2)}}. Chuẩn hóa {{Z = (X - μ) / σ}}.",
-          "(Vẽ đường cong hình chuông, đánh dấu giá trị z và {{gạch chéo miền diện tích}} cần tính).",
-          "Biến đổi về dạng {{P(Z ≤ z)}}, tra {{Bảng 1}}, suy ra xác suất và kết luận: Vậy xác suất ... là ... (khả năng là ...%).",
-          "Dạng 2 (cho P tìm X): Tìm giá trị Z tương ứng với {{phần diện tích ở đuôi bên trái là P}} (nếu P < 0,5 tra 1 - P rồi đổi dấu -z). {{Tra ngược Bảng 1}} (không cần vẽ hình) ta được Z = z.",
-          "Giải {{z = (X - μ) / σ}} ⇒ {{X = μ + z · σ}}, kết luận giá trị cần tìm."
-        ]
+        tag: "Xác suất",
+        title: "6 câu Biến cố tổng (II) — Độc lập & Điều kiện",
+        svg: `<svg viewBox="0 0 460 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="18" width="128" height="74" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="84" y="42" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Đúng 1 (X = 1)</text>
+          <text x="84" y="68" text-anchor="middle" fill="var(--text)" font-size="13">B + C</text>
+          <rect x="166" y="18" width="128" height="74" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="230" y="42" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Nhiều nhất 1 (≤ 1)</text>
+          <text x="230" y="68" text-anchor="middle" fill="var(--text)" font-size="13">B + C + D</text>
+          <rect x="312" y="18" width="128" height="74" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="376" y="42" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Ít nhất 1 (≥ 1)</text>
+          <text x="376" y="68" text-anchor="middle" fill="var(--text)" font-size="13">A + B + C</text>
+        </svg>`,
+        body: `<p>Gồm 3 câu cho mặt khẳng định (Đ) và 3 câu cho mặt phủ định (K):</p>
+        <ul>
+          <li><strong>Đúng 1:</strong> [[$P(B) + P(C)$]]</li>
+          <li><strong>Nhiều nhất 1 ($\\le 1$):</strong> gom trường hợp [[$0$ và $1$]]</li>
+          <li><strong>Ít nhất 1 ($\\ge 1$):</strong> gom trường hợp [[$1$ và $2$]]</li>
+        </ul>`,
+        plain: `<strong>Đúng 1</strong> = chỉ 1 trong 2 cái bị. <strong>Nhiều nhất 1</strong> = tối đa 1 (tức 0 hoặc 1). <strong>Ít nhất 1</strong> = từ 1 trở lên (tức 1 hoặc 2). Cộng các nhánh tương ứng lại là xong.`,
+        note: "Phủ định luôn dùng chữ 'không ...' (ví dụ: không thành công, không đúng)."
       },
       {
-        id: "other-dist",
-        category: "5.4. Poisson / Mũ / Đều / Siêu bội",
-        title: "Lời giải mẫu: Phân phối Poisson, Mũ, Đều, Siêu bội",
-        cue: "Poisson: đếm số lần xảy ra trong khoảng thời gian/không gian. Mũ: khoảng thời gian giữa 2 lần liên tiếp (μ_Mũ = 1/μ_Poisson). Đều: liên tục trên [a, b]. Siêu bội: chọn n phần tử không hoàn lại từ N + M.",
-        tip: "Luôn quy đổi tham số μ về đúng đơn vị thời gian đề hỏi trước khi gọi biến X và viết công thức tổng quát.",
-        lines: [
-          "Bước 1 ({{Quy đổi tham số}} nếu cần): Trong [đơn vị mới] trung bình có μ' = ... lần xảy ra (với Mũ: thời gian trung bình giữa 2 lần liên tiếp là μ = 1 / μ_Poisson).",
-          "Bước 2 (Gọi biến & nêu phân phối): Gọi biến ngẫu nhiên {{X}} là ..., {{X ~ P(μ')}} / {{X ~ Exp(μ)}} / {{X ~ U(a, b)}} / {{X ~ Hyper(N, M, n)}}.",
-          "Bước 3 (Công thức tổng quát & thay số): Viết {{công thức gốc}} → {{thay số}} → bấm máy tính kết quả (4 chữ số thập phân).",
-          "Bước 4 (Kết luận): Vậy xác suất ... là ... (khả năng là ...%)."
-        ]
+        tag: "Xác suất",
+        title: "Biểu đồ cột & Hàm phân bố $p(x_i)$",
+        svg: `<svg viewBox="0 0 460 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="90" y1="18" x2="90" y2="104" stroke="var(--muted)" stroke-width="1.5"/>
+          <line x1="90" y1="104" x2="380" y2="104" stroke="var(--muted)" stroke-width="1.5"/>
+          <text x="48" y="26" fill="var(--muted)" font-size="11.5">P(X = xᵢ)</text>
+          <text x="386" y="108" fill="var(--muted)" font-size="12">X</text>
+          <rect x="132" y="76" width="44" height="28" rx="4" fill="var(--accent)" opacity="0.65"/>
+          <rect x="212" y="34" width="44" height="70" rx="4" fill="var(--accent)"/>
+          <rect x="292" y="44" width="44" height="60" rx="4" fill="var(--accent)" opacity="0.8"/>
+          <text x="154" y="120" text-anchor="middle" fill="var(--text)" font-size="12">0</text>
+          <text x="234" y="120" text-anchor="middle" fill="var(--text)" font-size="12">1</text>
+          <text x="314" y="120" text-anchor="middle" fill="var(--text)" font-size="12">2</text>
+        </svg>`,
+        body: `<ul>
+          <li>Gọi biến ngẫu nhiên rời rạc $X$ là [[số cái thành công]], $X \\in \\{0, 1, 2\\}$.</li>
+          <li>Vẽ biểu đồ cột: trục hoành [[$X$]], trục tung [[$P(X = x_i)$]] (hoặc $p(x)$).</li>
+          <li>Viết hàm phân bố dạng ngoặc nhọn: [[$p(x_i) = \\{\\dots \\text{ với } x = 0, 1, 2\\}$]].</li>
+        </ul>`,
+        plain: `<strong>$X$</strong> = số lượng cái thành công (chỉ có thể là 0, 1 hoặc 2). <strong>$p(x_i)$</strong> chỉ là bảng tóm tắt xem ứng với $X = 0, 1, 2$ thì xác suất là bao nhiêu, rồi vẽ 3 cái cột cao tương ứng.`,
+        note: "Dùng cho bài Độc lập và XS điều kiện. Không vẽ biểu đồ này cho bài Bayes."
+      },
+      {
+        tag: "Xác suất",
+        title: "Xác suất đầy đủ & Định lý Bayes",
+        svg: `<svg viewBox="0 0 460 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="42" cy="72" r="4.5" fill="var(--accent)"/>
+          <path d="M46 70 L138 34 M46 72 L138 72 M46 74 L138 110" stroke="var(--accent)" stroke-width="1.6"/>
+          <rect x="138" y="22" width="42" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="159" y="38" text-anchor="middle" fill="var(--text)" font-size="12">D₁</text>
+          <rect x="138" y="60" width="42" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="159" y="76" text-anchor="middle" fill="var(--text)" font-size="12">D₂</text>
+          <rect x="138" y="98" width="42" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="159" y="114" text-anchor="middle" fill="var(--text)" font-size="12">D₃</text>
+          <path d="M180 34 L268 34 M180 72 L268 72 M180 110 L268 110" stroke="var(--muted)" stroke-width="1.4"/>
+          <text x="278" y="38" fill="var(--text)" font-size="11.5">P(A₁ | D₁)</text>
+          <text x="278" y="76" fill="var(--text)" font-size="11.5">P(A₁ | D₂)</text>
+          <text x="278" y="114" fill="var(--text)" font-size="11.5">P(A₁ | D₃)</text>
+          <path d="M355 24 L420 24" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="388" y="17" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">Tích: trái → phải</text>
+          <path d="M420 124 L355 124" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="388" y="137" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Bayes: phải ← trái</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Tích (trái $\\to$ phải):</strong> [[$P(D_i) \\cdot P(A_j \\mid D_i)$]].</li>
+          <li><strong>Đầy đủ (2 câu tổng):</strong> cộng khai triển các nhánh cùng kết quả $A_j$ ([[không dùng $\\sum$]]).</li>
+          <li><strong>Bayes (phải $\\to$ trái):</strong> [[$P(D_i \\mid A_j) = \\dfrac{P(D_i) \\cdot P(A_j \\mid D_i)}{P(A_j)}$]].</li>
+        </ul>`,
+        plain: `<strong>$D_i$</strong> = nguồn/trạm thứ $i$. <strong>$A_j$</strong> = kết quả (lỗi / không lỗi). <strong>Bayes</strong> = <em>(nhánh đó) $\\div$ (tổng các nhánh có cùng kết quả)</em>. Ví dụ: lỗi ở trạm 1 là $0{,}08$, tổng lỗi 4 trạm là $0{,}23 \\implies \\text{Bayes} = 0{,}08 / 0{,}23$.`,
+        note: "Tầng 1 là % từng nguồn $D_i$; tầng 2 ghi đủ ký hiệu điều kiện $P(A_j \\mid D_i)$."
+      },
+      {
+        tag: "Xác suất",
+        title: "Biểu đồ Venn — Các công thức cốt lõi",
+        svg: `<svg viewBox="0 0 460 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="65" y="10" width="330" height="110" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.3"/>
+          <text x="372" y="28" fill="var(--muted)" font-size="12">Ω</text>
+          <circle cx="195" cy="66" r="42" fill="var(--accent)" opacity="0.18" stroke="var(--accent)" stroke-width="1.8"/>
+          <circle cx="265" cy="66" r="42" fill="var(--accent)" opacity="0.18" stroke="var(--accent)" stroke-width="1.8"/>
+          <text x="174" y="70" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Chỉ A</text>
+          <text x="230" y="70" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">A ∩ B</text>
+          <text x="286" y="70" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Chỉ B</text>
+          <text x="108" y="106" fill="var(--muted)" font-size="11">(A ∪ B)ᶜ</text>
+        </svg>`,
+        body: `<ul>
+          <li>Ít nhất 1: [[$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$]]</li>
+          <li>Không cái nào: [[$1 - P(A \\cup B)$]]</li>
+          <li>Chỉ $A$: [[$P(A) - P(A \\cap B)$]] &nbsp;|&nbsp; Đúng 1: [[Chỉ $A$ + Chỉ $B$]]</li>
+          <li>Điều kiện: [[$P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)}$]]</li>
+        </ul>`,
+        plain: `<strong>$\\cup$</strong> (hợp) = ít nhất 1 trong 2. <strong>$\\cap$</strong> (giao) = cả 2 cùng bị. <strong>$A^C$</strong> = không bị $A$ ($= 1 - P(A)$). <strong>$A \\mid B$</strong> = biết bị $B$ rồi, hỏi bị $A$ = lấy <em>(cả 2) $\\div$ ($B$)</em>.`,
+        note: "Nhớ mẹo: biến cố đứng sau dấu gạch $|$ luôn nằm ở mẫu số."
+      },
+      {
+        tag: "Phân phối",
+        title: "4 gạch đầu dòng chứng minh Nhị thức",
+        svg: `<svg viewBox="0 0 460 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="18" width="98" height="44" rx="9" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="57" y="44" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">1. Giống nhau</text>
+          <text x="115" y="44" text-anchor="middle" fill="var(--muted)" font-size="13">→</text>
+          <rect x="124" y="18" width="96" height="44" rx="9" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="172" y="44" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">2. Độc lập</text>
+          <text x="229" y="44" text-anchor="middle" fill="var(--muted)" font-size="13">→</text>
+          <rect x="238" y="18" width="102" height="44" rx="9" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="289" y="44" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">3. 2 xung khắc</text>
+          <text x="349" y="44" text-anchor="middle" fill="var(--muted)" font-size="13">→</text>
+          <rect x="358" y="18" width="94" height="44" rx="9" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="405" y="44" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">4. p không đổi</text>
+        </svg>`,
+        body: `<ul>
+          <li>Quan sát dãy gồm [[$n$ phép thử giống nhau]].</li>
+          <li>Các phép thử [[độc lập nhau]].</li>
+          <li>Mỗi phép thử có [[2 biến cố xung khắc]] (khẳng định – phủ định).</li>
+          <li>Xác suất thành công [[$p$]] và thất bại [[$1 - p$]] không đổi.</li>
+        </ul>`,
+        plain: `Khi đề cho <strong>1 tỷ lệ % duy nhất ($p$)</strong> lặp lại <strong>$n$ lần</strong> (vd: 100 hóa đơn, mỗi hóa đơn 9% lỗi), viết đủ 4 gạch đầu dòng để chứng minh được phép xài công thức Nhị thức.`,
+        note: "Dùng gạch đầu dòng (không đánh số). Nếu đề đã ghi sẵn 'tuân theo phân phối nhị thức' thì bỏ qua không chứng minh lại."
+      },
+      {
+        tag: "Phân phối",
+        title: "Tính Nhị thức & Xấp xỉ Chuẩn",
+        svg: `<svg viewBox="0 0 460 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="142" y="68" width="24" height="32" rx="2" fill="var(--muted)" opacity="0.25"/>
+          <rect x="170" y="46" width="24" height="54" rx="2" fill="var(--muted)" opacity="0.25"/>
+          <rect x="198" y="30" width="24" height="70" rx="2" fill="var(--accent)" opacity="0.5"/>
+          <rect x="226" y="40" width="24" height="60" rx="2" fill="var(--muted)" opacity="0.25"/>
+          <rect x="254" y="64" width="24" height="36" rx="2" fill="var(--muted)" opacity="0.25"/>
+          <path d="M85 100 C135 100, 165 24, 210 24 C255 24, 285 100, 335 100" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+          <line x1="70" y1="100" x2="360" y2="100" stroke="var(--muted)" stroke-width="1.3"/>
+          <text x="198" y="116" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">k−0,5</text>
+          <text x="226" y="116" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">k+0,5</text>
+          <text x="385" y="55" text-anchor="middle" fill="var(--muted)" font-size="11">Hiệu chỉnh ±0,5</text>
+          <text x="385" y="70" text-anchor="middle" fill="var(--muted)" font-size="11">khi hỏi "đúng k"</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>$n$ nhỏ:</strong> [[$P(X = x) = C_n^x p^x (1 - p)^{n-x}$]] (bấm máy $C_n^x$).</li>
+          <li><strong>$n$ lớn ([[$n\\cdot p \\ge 5$]] và [[$n(1-p) \\ge 5$]]):</strong> tính [[$\\mu = np$]], [[$\\sigma = \\sqrt{np(1-p)}$]] rồi giải như phân phối Chuẩn.</li>
+          <li>Khi hỏi <strong>đúng $k$</strong>: dùng hiệu chỉnh [[$0{,}5$]] $\\to$ [[$P(k - 0{,}5 \\le X \\le k + 0{,}5)$]].</li>
+        </ul>`,
+        plain: `<strong>$C_n^x$</strong> = số cách chọn $x$ cái từ $n$ cái (bấm nút <code>nCr</code> trên máy tính). Khi $n$ to bấm mệt quá thì đổi sang <strong>Chuẩn</strong>: lấy trung bình $\\mu = n \\times p$, độ lệch $\\sigma = \\sqrt{n \\times p \\times (1-p)}$.`,
+        note: "Giữ $\\sigma$ đến 2 chữ số thập phân, không làm tròn thành số nguyên."
+      },
+      {
+        tag: "Phân phối",
+        title: "Phân phối Siêu bội",
+        svg: `<svg viewBox="0 0 460 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="35" y="16" width="175" height="82" rx="12" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="122" y="34" text-anchor="middle" fill="var(--muted)" font-size="11.5">Tổng thể (N + M)</text>
+          <circle cx="72" cy="58" r="8" fill="var(--accent)"/><circle cx="96" cy="58" r="8" fill="var(--accent)"/><circle cx="120" cy="58" r="8" fill="var(--accent)"/>
+          <circle cx="152" cy="58" r="8" fill="none" stroke="var(--muted)" stroke-width="1.6"/><circle cx="176" cy="58" r="8" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+          <circle cx="72" cy="80" r="8" fill="none" stroke="var(--muted)" stroke-width="1.6"/><circle cx="96" cy="80" r="8" fill="none" stroke="var(--muted)" stroke-width="1.6"/><circle cx="120" cy="80" r="8" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+          <path d="M220 57 L278 57" stroke="var(--accent)" stroke-width="2"/>
+          <text x="249" y="48" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">Chọn n</text>
+          <text x="249" y="72" text-anchor="middle" fill="var(--muted)" font-size="10">(không hoàn lại)</text>
+          <rect x="288" y="26" width="135" height="62" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="355" y="52" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">x phần tử loại N</text>
+          <text x="355" y="72" text-anchor="middle" fill="var(--muted)" font-size="11.5">(n − x) loại M</text>
+        </svg>`,
+        body: `<p>Chọn $n$ phần tử <strong>không hoàn lại</strong> từ $N$ phần tử loại đề hỏi và $M$ phần tử còn lại:</p>
+        <p style="text-align:center">[[$P(X = x) = \\dfrac{C_N^x \\cdot C_M^{n-x}}{C_{N+M}^n}$]]</p>`,
+        plain: `Có hộp gồm <strong>$N$ cái lỗi</strong> và <strong>$M$ cái tốt</strong>. Bốc <strong>$n$ cái</strong> không trả lại: tử số = <em>(chọn $x$ cái từ $N$ lỗi) $\\times$ (chọn phần còn lại từ $M$ tốt)</em>; mẫu số = <em>(chọn $n$ cái từ tổng $N+M$)</em>.`,
+        note: "Cách tìm: $N$ là số phần tử đề hỏi (vd: số máy lỗi), $M = \\text{Tổng} - N$, miền $0 \\le x \\le \\min(n, N)$."
+      },
+      {
+        tag: "Phân phối",
+        title: "Phân phối Poisson",
+        svg: `<svg viewBox="0 0 460 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="40" y1="54" x2="420" y2="54" stroke="var(--muted)" stroke-width="1.8"/>
+          <line x1="40" y1="42" x2="40" y2="66" stroke="var(--text)" stroke-width="1.8"/>
+          <line x1="420" y1="42" x2="420" y2="66" stroke="var(--text)" stroke-width="1.8"/>
+          <circle cx="95" cy="54" r="5.5" fill="var(--accent)"/>
+          <circle cx="150" cy="54" r="5.5" fill="var(--accent)"/>
+          <circle cx="225" cy="54" r="5.5" fill="var(--accent)"/>
+          <circle cx="290" cy="54" r="5.5" fill="var(--accent)"/>
+          <circle cx="365" cy="54" r="5.5" fill="var(--accent)"/>
+          <text x="230" y="28" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="600">Poisson = Đếm số dấu chấm trong 1 khoảng</text>
+          <text x="230" y="82" text-anchor="middle" fill="var(--muted)" font-size="11.5">Đổi độ dài khoảng → nhân chéo chia đối để đổi μ'</text>
+        </svg>`,
+        body: `<p>Đếm <strong>số lần xảy ra</strong> trong 1 khoảng thời gian hoặc không gian:</p>
+        <p style="text-align:center">[[$P(X = x) = \\dfrac{\\mu^x e^{-\\mu}}{x!}$]]</p>
+        <p>Đổi khoảng thời gian: [[$\\mu' = \\mu \\times \\dfrac{\\text{khoảng mới}}{\\text{khoảng gốc}}$]].</p>`,
+        plain: `<strong>$\\mu$</strong> (đọc là <em>muy</em>) = số lần trung bình xảy ra trong khoảng đề hỏi (vd: 10 xe/giờ). <strong>$e \\approx 2{,}718$</strong> (bấm nút <code>e^x</code> trên máy tính). <strong>$x!$</strong> = giai thừa (bấm nút <code>x!</code>).`,
+        note: "Hỏi 'ít nhất $k$' thì dùng phần bù $1 - P(X < k)$ cho nhanh."
+      },
+      {
+        tag: "Phân phối",
+        title: "Phân phối Đều & Phân phối Mũ",
+        svg: `<svg viewBox="0 0 460 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="10" width="205" height="100" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="116" y="27" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Đều U(a, b)</text>
+          <rect x="50" y="46" width="130" height="44" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+          <rect x="85" y="46" width="55" height="44" fill="var(--accent)" opacity="0.28"/>
+          <text x="50" y="103" text-anchor="middle" fill="var(--muted)" font-size="10.5">a</text>
+          <text x="85" y="103" text-anchor="middle" fill="var(--text)" font-size="10.5">c</text>
+          <text x="140" y="103" text-anchor="middle" fill="var(--text)" font-size="10.5">d</text>
+          <text x="180" y="103" text-anchor="middle" fill="var(--muted)" font-size="10.5">b</text>
+          <rect x="241" y="10" width="205" height="100" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="343" y="27" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Mũ Exp(μ)</text>
+          <path d="M270 90 L270 40 C295 65, 325 82, 415 88 L415 90 Z" fill="var(--accent)" opacity="0.18"/>
+          <path d="M270 40 C295 65, 325 82, 415 88" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <line x1="265" y1="90" x2="420" y2="90" stroke="var(--muted)" stroke-width="1.2"/>
+          <text x="315" y="103" text-anchor="middle" fill="var(--text)" font-size="10.5">x₀ (giữa 2 sự kiện)</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Đều $U(a, b)$:</strong> $f(x) = \\dfrac{1}{b-a}$ (hình chữ nhật); [[$P(c \\le X \\le d) = (d - c) \\cdot \\dfrac{1}{b - a}$]].</li>
+          <li><strong>Mũ $\\text{Exp}(\\mu)$</strong> (thời gian giữa 2 sự kiện liên tiếp): [[$P(X \\le x_0) = 1 - e^{-x_0 / \\mu}$]].</li>
+        </ul>`,
+        plain: `<strong>Đều:</strong> xác suất trong đoạn $[c, d]$ = <em>(độ dài đoạn hỏi) $\\div$ (độ dài đoạn tổng)</em>. <strong>Mũ:</strong> $\\mu$ = thời gian trung bình giữa 2 lần liên tiếp (vd: 1 phút 30 yêu cầu $\\implies$ mỗi yêu cầu cách nhau $\\mu = 60/30 = 2$ giây).`,
+        note: "Liên hệ Poisson – Mũ: $\\mu_{\\text{Mũ}} = \\dfrac{1}{\\mu_{\\text{Poisson}}}$ (nhớ đổi cùng đơn vị giây/phút)."
+      },
+      {
+        tag: "Phân phối",
+        title: "Phân phối Chuẩn $N(\\mu, \\sigma^2)$",
+        svg: `<svg viewBox="0 0 460 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 98 C120 98, 155 24, 230 24 L270 36 L270 98 Z" fill="var(--accent)" opacity="0.22"/>
+          <path d="M60 98 C120 98, 155 24, 230 24 C305 24, 340 98, 400 98" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+          <line x1="45" y1="98" x2="415" y2="98" stroke="var(--muted)" stroke-width="1.4"/>
+          <line x1="230" y1="24" x2="230" y2="98" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <line x1="270" y1="36" x2="270" y2="98" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="230" y="114" text-anchor="middle" fill="var(--muted)" font-size="11.5">μ (Z = 0)</text>
+          <text x="270" y="114" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">z</text>
+          <text x="175" y="72" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="600">Bảng 1 = diện tích trái</text>
+        </svg>`,
+        body: `<ul>
+          <li><strong>Dạng 1 (cho $X$ tìm $P$):</strong> [[$Z = \\dfrac{X - \\mu}{\\sigma}$]], vẽ hình chuông &amp; gạch chéo, tra <strong>Bảng 1</strong>.</li>
+          <li><strong>Dạng 2 (cho $P$ tìm $X$):</strong> tra ngược diện tích bên trái $P$ ra $z$ (không cần vẽ hình) $\\to$ [[$X = \\mu + z\\sigma$]].</li>
+          <li><strong>Khoảng $\\mu \\pm k\\sigma$:</strong> [[$P(Z \\le k) - P(Z \\le -k)$]].</li>
+        </ul>`,
+        plain: `<strong>$\\mu$</strong> = trung bình; <strong>$\\sigma$</strong> (đọc là <em>xích-ma</em>) = độ lệch chuẩn (nếu đề cho $\\sigma^2$ thì bấm căn $\\sqrt{\\phantom{x}}$). <strong>$Z$</strong> chỉ là bước quy đổi mọi đề về chung 1 thước đo chuẩn để tra <strong>Bảng 1</strong>.`,
+        note: "Chú ý: đề ghi $N(A; B)$ thì $\\mu = A$ và $\\sigma = \\sqrt{B}$. Nếu $P < 0{,}5$ tra $1 - P$ bảng dương rồi đổi dấu $-z$."
+      },
+      {
+        tag: "Thống kê suy diễn",
+        title: "Ước lượng khoảng tin cậy $\\mu$",
+        svg: `<svg viewBox="0 0 460 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M135 98 L135 64 C165 36, 195 24, 230 24 C265 24, 295 36, 325 64 L325 98 Z" fill="var(--accent)" opacity="0.22"/>
+          <path d="M60 98 C120 98, 155 24, 230 24 C305 24, 340 98, 400 98" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+          <line x1="45" y1="98" x2="415" y2="98" stroke="var(--muted)" stroke-width="1.4"/>
+          <line x1="135" y1="64" x2="135" y2="98" stroke="var(--accent)" stroke-width="1.5"/>
+          <line x1="325" y1="64" x2="325" y2="98" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="230" y="68" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="700">1 − α</text>
+          <text x="108" y="90" text-anchor="middle" fill="var(--muted)" font-size="11">α/2</text>
+          <text x="352" y="90" text-anchor="middle" fill="var(--muted)" font-size="11">α/2</text>
+          <text x="135" y="115" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">L</text>
+          <text x="230" y="115" text-anchor="middle" fill="var(--muted)" font-size="12">x̄</text>
+          <text x="325" y="115" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">U</text>
+        </svg>`,
+        body: `<p style="text-align:center">[[$(L, U) = \\bar{x} \\pm z_{\\alpha/2} \\cdot \\dfrac{\\sigma}{\\sqrt{n}}$]]</p>
+        <p>Tìm $\\alpha = 1 - \\text{độ tin cậy}$, tra [[$\\dfrac{\\alpha}{2}$]] trong ruột Bảng 1 âm (hoặc $1 - \\dfrac{\\alpha}{2}$ bảng dương) để lấy $z_{\\alpha/2}$.</p>`,
+        plain: `<strong>Tiếng Việt:</strong> Khoảng tin cậy = <em>(Trung bình mẫu $\\bar{x}$) $\\pm$ (Số tra bảng $z$) $\\times$ (Độ lệch chuẩn $\\sigma$ $\\div$ Căn cỡ mẫu $\\sqrt{n}$)</em>. Tìm $\\alpha = 1 - \\text{độ tin cậy}$ (vd: $92\\% \\implies \\alpha = 0{,}08 \\implies \\alpha/2 = 0{,}04$).`,
+        note: "Chưa biết $\\sigma$: thay bằng $t_{\\alpha/2, n-1} \\cdot \\frac{s}{\\sqrt{n}}$ (Bảng A3, dòng $df = n - 1$). Kết luận ghi rõ 'với độ tin cậy ...%'."
+      },
+      {
+        tag: "Thống kê suy diễn",
+        title: "Kiểm định giả thuyết ($H_0, H_a$)",
+        svg: `<svg viewBox="0 0 460 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 98 C95 98, 118 82, 135 66 L135 98 Z" fill="var(--accent)" opacity="0.45"/>
+          <path d="M325 98 L325 66 C342 82, 365 98, 400 98 Z" fill="var(--accent)" opacity="0.45"/>
+          <path d="M60 98 C120 98, 155 24, 230 24 C305 24, 340 98, 400 98" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+          <line x1="45" y1="98" x2="415" y2="98" stroke="var(--muted)" stroke-width="1.4"/>
+          <line x1="135" y1="66" x2="135" y2="98" stroke="var(--accent)" stroke-width="1.6"/>
+          <line x1="325" y1="66" x2="325" y2="98" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="92" y="72" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">Bác bỏ H₀</text>
+          <text x="368" y="72" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">Bác bỏ H₀</text>
+          <text x="230" y="70" text-anchor="middle" fill="var(--muted)" font-size="12">Chưa bác bỏ H₀</text>
+          <text x="135" y="115" text-anchor="middle" fill="var(--text)" font-size="11">−z_(α/2)</text>
+          <text x="325" y="115" text-anchor="middle" fill="var(--text)" font-size="11">+z_(α/2)</text>
+        </svg>`,
+        body: `<ul>
+          <li>Đặt [[$H_0$]] (có dấu $=$) và [[$H_a$]] ($\\neq$, $>$, $<$).</li>
+          <li>Tính <strong>Test thống kê:</strong> [[$z = \\dfrac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}$]] (chưa biết $\\sigma$ thay bằng $t, s$).</li>
+          <li>So sánh theo [[phương pháp giá trị tới hạn]] rồi kết luận: <em>Bác bỏ $H_0$ (chấp nhận $H_a$)</em> hoặc <em>Không đủ bằng chứng bác bỏ $H_0$</em>.</li>
+        </ul>`,
+        plain: `<strong>$H_0$</strong> = cái đang công bố (luôn có dấu $=$). <strong>$H_a$</strong> = cái đang nghi ngờ ($\\neq, >, <$). Tính <strong>$z$</strong> xem mẫu lệch bao nhiêu so với $\\mu_0$; nếu lệch vượt mốc tra bảng thì <strong>bác bỏ $H_0$</strong>.`,
+        note: "Sai lầm loại I ($\\alpha$): bác bỏ $H_0$ đúng. Sai lầm loại II ($\\beta$): không bác bỏ $H_0$ sai."
       }
     ];
 
-    const state = {
-      activeId: TEMPLATES[0].id,
-      mode: "vanish",
-      vanishLevel: 35,
-      shuffleSeed: 1,
-      mastered: JSON.parse(localStorage.getItem("xstk_mastered") || "{}"),
-      scores: JSON.parse(localStorage.getItem("xstk_scores") || "{}")
+    let index = Number(localStorage.getItem("xstk_zen_idx") || 0) % CARDS.length;
+    let hideMode = false;
+
+    const cardEl = document.getElementById("card");
+    const tagEl = document.getElementById("tag");
+    const titleEl = document.getElementById("title");
+    const visualEl = document.getElementById("visual");
+    const bodyEl = document.getElementById("body");
+    const plainEl = document.getElementById("plain");
+    const noteEl = document.getElementById("note");
+    const btnHide = document.getElementById("btnHide");
+    const btnTheme = document.getElementById("btnTheme");
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function renderCard() {
+      const c = CARDS[index];
+      localStorage.setItem("xstk_zen_idx", String(index));
+      cardEl.classList.add("fade");
+      setTimeout(() => {
+        tagEl.textContent = c.tag;
+        titleEl.innerHTML = c.title;
+        visualEl.innerHTML = c.svg || "";
+        bodyEl.innerHTML = c.body.replace(/\[\[(.*?)\]\]/g, (_, inner) => {
+          const cls = hideMode ? "blank hidden-val" : "blank revealed";
+          return `<span class="${cls}">${inner}</span>`;
+        });
+        plainEl.innerHTML = c.plain ? `<div class="plain-label">Dịch sang tiếng Việt</div>${c.plain}` : "";
+        noteEl.innerHTML = c.note;
+
+        renderMath(titleEl);
+        renderMath(bodyEl);
+        renderMath(plainEl);
+        renderMath(noteEl);
+
+        bodyEl.querySelectorAll(".blank").forEach(span => {
+          span.onclick = () => {
+            span.classList.remove("hidden-val");
+            span.classList.add("revealed");
+          };
+        });
+
+        cardEl.classList.remove("fade");
+      }, 120);
+    }
+
+    document.getElementById("btnNext").onclick = () => {
+      index = (index + 1) % CARDS.length;
+      renderCard();
+    };
+    document.getElementById("btnPrev").onclick = () => {
+      index = (index - 1 + CARDS.length) % CARDS.length;
+      renderCard();
+    };
+    document.getElementById("btnShuffle").onclick = () => {
+      if (CARDS.length <= 1) return;
+      let next = index;
+      while (next === index) next = Math.floor(Math.random() * CARDS.length);
+      index = next;
+      renderCard();
+    };
+    btnHide.onclick = () => {
+      hideMode = !hideMode;
+      btnHide.classList.toggle("active", hideMode);
+      btnHide.textContent = hideMode ? "Hiện lại tất cả" : "Ẩn ý chính để nhẩm";
+      renderCard();
+    };
+    btnTheme.onclick = () => {
+      document.body.classList.toggle("dark");
+      const dark = document.body.classList.contains("dark");
+      btnTheme.textContent = dark ? "Nền sáng" : "Nền tối";
+      localStorage.setItem("xstk_zen_dark", dark ? "1" : "0");
     };
 
-    function getActive() {
-      return TEMPLATES.find(t => t.id === state.activeId) || TEMPLATES[0];
-    }
-
-    function stripMarkers(line) {
-      return line.replace(/\{\{(.*?)\}\}/g, "$1");
-    }
-
-    function firstLetterCue(text) {
-      return text.split(/(\s+)/).map(tok => {
-        if (/^\s+$/.test(tok) || tok.length <= 1) return tok;
-        return tok[0] + tok.slice(1).replace(/[A-Za-zÀ-ỹ0-9]/g, "_");
-      }).join("");
-    }
-
-    function hashStr(s) {
-      let h = state.shuffleSeed * 2654435761;
-      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-      return Math.abs(h);
-    }
-
-    function renderProgress() {
-      const doneCount = TEMPLATES.filter(t => state.mastered[t.id] || (state.scores[t.id] || 0) >= 85).length;
-      const avgPct = Math.round(TEMPLATES.reduce((sum, t) => sum + (state.mastered[t.id] ? Math.max(85, state.scores[t.id] || 100) : (state.scores[t.id] || 0)), 0) / TEMPLATES.length);
-      document.getElementById("progressText").textContent = `${avgPct}% (${doneCount} / ${TEMPLATES.length} mẫu ≥ 85%)`;
-      document.getElementById("progressBar").style.width = `${avgPct}%`;
-    }
-
-    function renderSidebar() {
-      const list = document.getElementById("templateList");
-      list.innerHTML = "";
-      TEMPLATES.forEach((t, idx) => {
-        const isActive = t.id === state.activeId;
-        const sc = state.scores[t.id];
-        const isDone = !!state.mastered[t.id] || (sc || 0) >= 85;
-        const badge = sc !== undefined ? `${sc}%` : (isDone ? "✓" : "");
-        const btn = document.createElement("button");
-        btn.className = `text-left px-3 py-2 rounded-lg border text-xs transition-colors shrink-0 md:shrink cursor-pointer ${
-          isActive
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
-            : "bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]"
-        }`;
-        btn.innerHTML = `<div class="flex items-center justify-between gap-2">
-          <span class="truncate">${idx + 1}. ${t.title.replace("Lời giải mẫu: ", "").split("(")[0].trim()}</span>
-          <span class="tabular-nums opacity-85">${badge}</span>
-        </div>`;
-        btn.onclick = () => {
-          state.activeId = t.id;
-          renderAll();
-        };
-        list.appendChild(btn);
-      });
-    }
-
-    function renderHeader() {
-      const t = getActive();
-      document.getElementById("tplCategory").textContent = t.category;
-      document.getElementById("tplTitle").textContent = t.title;
-      document.getElementById("cueBox").innerHTML = `<strong class="text-[var(--primary)]">Dấu hiệu nhận biết khi đọc đề:</strong> ${t.cue}`;
-      document.getElementById("tipBox").innerHTML = `<strong>Mẹo nhớ nhanh:</strong> ${t.tip}`;
-
-      const btn = document.getElementById("btnToggleMastered");
-      const done = !!state.mastered[t.id];
-      btn.textContent = done ? "✓ Đã thuộc (bấm để ôn lại)" : "Đánh dấu đã thuộc";
-      btn.className = `text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer transition-colors ${
-        done
-          ? "bg-[var(--success)] text-white border-[var(--success)]"
-          : "border-[var(--border)] hover:border-[var(--primary)]"
-      }`;
-    }
-
-    function renderModeTabs() {
-      document.querySelectorAll(".mode-btn").forEach(btn => {
-        const active = btn.dataset.mode === state.mode;
-        btn.className = `mode-btn text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer border ${
-          active
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-            : "bg-[var(--background)] border-[var(--border)]"
-        }`;
-      });
-      document.getElementById("panelVanish").classList.toggle("hidden", state.mode !== "vanish");
-      document.getElementById("panelCloze").classList.toggle("hidden", state.mode !== "cloze");
-      document.getElementById("panelRecall").classList.toggle("hidden", state.mode !== "recall");
-    }
-
-    function renderVanish() {
-      document.querySelectorAll(".lvl-btn").forEach(btn => {
-        const active = String(btn.dataset.level) === String(state.vanishLevel);
-        btn.className = `lvl-btn text-xs px-2.5 py-1 rounded border cursor-pointer ${
-          active
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
-            : "bg-[var(--card)] border-[var(--border)]"
-        }`;
-      });
-
-      const container = document.getElementById("vanishContent");
-      container.innerHTML = "";
-      const t = getActive();
-
-      t.lines.forEach((rawLine, li) => {
-        const p = document.createElement("p");
-        p.className = "p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]";
-        const plain = stripMarkers(rawLine);
-
-        if (state.vanishLevel === 0) {
-          p.innerHTML = rawLine.replace(/\{\{(.*?)\}\}/g, '<strong class="text-[var(--primary)]">$1</strong>');
-        } else if (state.vanishLevel === "cue" || state.vanishLevel === 100) {
-          const words = plain.split(/(\s+)/);
-          words.forEach((w, wi) => {
-            if (/^\s+$/.test(w)) {
-              p.appendChild(document.createTextNode(w));
-            } else {
-              const span = document.createElement("span");
-              span.className = state.vanishLevel === "cue" ? "blank-chip cue" : "blank-chip";
-              span.textContent = state.vanishLevel === "cue" ? firstLetterCue(w) : w;
-              span.dataset.orig = w;
-              span.onclick = () => {
-                span.textContent = span.dataset.orig;
-                span.classList.remove("cue");
-                span.classList.add("revealed");
-              };
-              p.appendChild(span);
-            }
-          });
-        } else {
-          const pct = Number(state.vanishLevel);
-          const words = plain.split(/(\s+)/);
-          words.forEach((w, wi) => {
-            if (/^\s+$/.test(w) || w.length <= 1) {
-              p.appendChild(document.createTextNode(w));
-            } else {
-              const shouldHide = (hashStr(`${li}-${wi}-${w}`) % 100) < pct;
-              if (!shouldHide) {
-                p.appendChild(document.createTextNode(w));
-              } else {
-                const span = document.createElement("span");
-                span.className = "blank-chip";
-                span.textContent = w;
-                span.onclick = () => span.classList.add("revealed");
-                p.appendChild(span);
-              }
-            }
-          });
-        }
-        container.appendChild(p);
-      });
-    }
-
-    function renderCloze() {
-      const container = document.getElementById("clozeContent");
-      container.innerHTML = "";
-      document.getElementById("clozeScore").textContent = "";
-      const t = getActive();
-
-      t.lines.forEach(rawLine => {
-        const p = document.createElement("p");
-        p.className = "p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]";
-        const parts = rawLine.split(/(\{\{.*?\}\})/g);
-        parts.forEach(part => {
-          if (part.startsWith("{{") && part.endsWith("}}")) {
-            const ans = part.slice(2, -2);
-            const inp = document.createElement("input");
-            inp.type = "text";
-            inp.dataset.answer = ans;
-            inp.placeholder = "...";
-            inp.style.width = `${Math.min(28, Math.max(8, ans.length + 2))}ch`;
-            inp.className = "cloze-input inline-block mx-1 px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)] focus:outline-none focus:border-[var(--primary)]";
-            p.appendChild(inp);
-          } else {
-            p.appendChild(document.createTextNode(part));
-          }
-        });
-        container.appendChild(p);
-      });
-    }
-
-    function renderRecall() {
-      const t = getActive();
-      const peek = document.getElementById("peekBox");
-      peek.innerHTML = t.lines.map(l => `<div>${stripMarkers(l)}</div>`).join("");
-      document.getElementById("recallDiff").classList.add("hidden");
-      document.getElementById("recallStats").textContent = "";
-    }
-
-    function canonicalizeText(str) {
-      let s = str.toLowerCase();
-      const replacements = [
-        [/x̄|x_?bar|x\s*ngang|x\s*trung\s*binh/g, " xngang "],
-        [/μ_?0|μ₀|muy\s*0|mu\s*0/g, " mu0 "],
-        [/μ'|mu'|muy'/g, " muphay "],
-        [/μ|muy/g, " mu "],
-        [/σ|xich\s*ma|sigma/g, " sigma "],
-        [/α\/2|anpha\/2|alpha\/2|anpha\s*chia\s*2|alpha\s*chia\s*2/g, " alpha2 "],
-        [/α|anpha|alpha/g, " alpha "],
-        [/β|be\s*ta|beta/g, " beta "],
-        [/h_?0|h₀/g, " h0 "],
-        [/h_?a/g, " ha "],
-        [/z_\{?α\/2\}?|z_\{?alpha\/2\}?|z\s*alpha\s*2|z\s*anpha\s*2/g, " zalpha2 "],
-        [/t_\{?α\/2,\s*n-1\}?|t\s*alpha\s*2\s*n-1/g, " talpha2 "],
-        [/√|can\s*bac\s*hai|can|sqrt/g, " can "],
-        [/≥|>=|lon\s*hon\s*hoac\s*bang/g, " >= "],
-        [/≤|<=|nho\s*hon\s*hoac\s*bang/g, " <= "],
-        [/≠|!=|khac/g, " != "],
-        [/≈|~=|xap\s*xi/g, " xapxi "],
-        [/∈|thuoc/g, " thuoc "],
-        [/~|tuan\s*theo/g, " tuantheo "],
-        [/∑|tong/g, " tong "],
-        [/→|⇒|->|=>|suy\s*ra/g, " suyra "],
-        [/·|×|\*/g, " nhan "],
-        [/[(),{}\[\]–—\-+]/g, " "]
-      ];
-      replacements.forEach(([re, rep]) => { s = s.replace(re, rep); });
-      return s;
-    }
-
-    function normalizeWord(w) {
-      return canonicalizeText(w)
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d")
-        .replace(/[.,;:!?"'“”_…]/g, "")
-        .trim();
-    }
-
-    function tokenizeForGrade(text) {
-      return canonicalizeText(text)
-        .split(/\s+/)
-        .map(w => ({ raw: w, norm: normalizeWord(w) }))
-        .filter(x => x.norm.length > 0 && !/^\.+$/.test(x.raw));
-    }
-
-    function gradeRecall() {
-      const t = getActive();
-      const targetText = t.lines.map(stripMarkers).join(" ");
-      const targetDisplayWords = targetText.split(/\s+/).filter(Boolean);
-      const userText = document.getElementById("recallInput").value.trim();
-
-      if (!userText) {
-        document.getElementById("recallStats").textContent = "Hãy gõ nội dung trước khi chấm.";
-        return;
-      }
-
-      const userTokens = tokenizeForGrade(userText);
-      const userBag = new Map();
-      userTokens.forEach(tok => userBag.set(tok.norm, (userBag.get(tok.norm) || 0) + 1));
-
-      let matched = 0;
-      let totalGradable = 0;
-      const htmlTokens = targetDisplayWords.map(tw => {
-        const subTokens = tokenizeForGrade(tw);
-        if (!subTokens.length) return `<span>${tw}</span>`;
-        totalGradable += subTokens.length;
-        let allHit = true;
-        subTokens.forEach(st => {
-          const rem = userBag.get(st.norm) || 0;
-          if (rem > 0) {
-            userBag.set(st.norm, rem - 1);
-            matched++;
-          } else {
-            allHit = false;
-          }
-        });
-        return allHit
-          ? `<span class="text-[var(--success)]">${tw}</span>`
-          : `<span class="text-[var(--error)] underline decoration-dashed font-semibold">${tw}</span>`;
-      });
-
-      const pct = totalGradable ? Math.round((matched / totalGradable) * 100) : 0;
-      state.scores[t.id] = Math.max(state.scores[t.id] || 0, pct);
-      if (pct >= 85) state.mastered[t.id] = true;
-      localStorage.setItem("xstk_scores", JSON.stringify(state.scores));
-      localStorage.setItem("xstk_mastered", JSON.stringify(state.mastered));
-      renderProgress();
-      renderSidebar();
-      renderHeader();
-
-      const statusMsg = pct >= 85 ? "Đạt chuẩn thuộc bài!" : "Còn thiếu các từ gạch chân màu đỏ.";
-      document.getElementById("recallStats").textContent = `Thuộc ${pct}% (${matched}/${totalGradable} từ) — ${statusMsg}`;
-      const meterWrap = document.getElementById("recallMeterWrap");
-      const meterBar = document.getElementById("recallMeterBar");
-      meterWrap.classList.remove("hidden");
-      meterBar.style.width = `${pct}%`;
-      meterBar.style.backgroundColor = pct >= 85 ? "var(--success)" : (pct >= 60 ? "var(--warning)" : "var(--error)");
-
-      const diffBox = document.getElementById("recallDiff");
-      diffBox.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] mb-1">Kết quả đối chiếu nguyên văn (xanh = đúng / chấp nhận tên chữ, đỏ = thiếu hoặc sai):</div><div>${htmlTokens.join(" ")}</div>`;
-      diffBox.classList.remove("hidden");
-    }
-
-    function renderAll() {
-      renderProgress();
-      renderSidebar();
-      renderHeader();
-      renderModeTabs();
-      renderVanish();
-      renderCloze();
-      renderRecall();
-    }
-
-    // Event bindings
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.onclick = () => {
-        state.mode = btn.dataset.mode;
-        renderModeTabs();
-      };
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") document.getElementById("btnNext").click();
+      if (e.key === "ArrowLeft") document.getElementById("btnPrev").click();
     });
 
-    document.querySelectorAll(".lvl-btn").forEach(btn => {
-      btn.onclick = () => {
-        state.vanishLevel = isNaN(btn.dataset.level) ? btn.dataset.level : Number(btn.dataset.level);
-        renderVanish();
-      };
-    });
+    if (localStorage.getItem("xstk_zen_dark") === "1") {
+      document.body.classList.add("dark");
+      btnTheme.textContent = "Nền sáng";
+    }
 
-    document.getElementById("btnReshuffle").onclick = () => {
-      state.shuffleSeed++;
-      renderVanish();
-    };
-
-    document.getElementById("btnToggleMastered").onclick = () => {
-      state.mastered[state.activeId] = !state.mastered[state.activeId];
-      localStorage.setItem("xstk_mastered", JSON.stringify(state.mastered));
-      renderProgress();
-      renderSidebar();
-      renderHeader();
-    };
-
-    document.getElementById("btnNextUnlearned").onclick = () => {
-      const next = TEMPLATES.find(t => !state.mastered[t.id] && t.id !== state.activeId) || TEMPLATES.find(t => !state.mastered[t.id]);
-      if (next) {
-        state.activeId = next.id;
-        renderAll();
-      }
-    };
-
-    document.getElementById("btnCheckCloze").onclick = () => {
-      const inputs = document.querySelectorAll(".cloze-input");
-      let ok = 0;
-      inputs.forEach(inp => {
-        const expected = normalizeWord(inp.dataset.answer);
-        const got = normalizeWord(inp.value);
-        if (got === expected && got.length > 0) {
-          ok++;
-          inp.style.borderColor = "var(--success)";
-          inp.style.backgroundColor = "color-mix(in srgb, var(--success) 15%, transparent)";
-        } else {
-          inp.style.borderColor = "var(--error)";
-          inp.style.backgroundColor = "color-mix(in srgb, var(--error) 12%, transparent)";
-        }
-      });
-      const pct = inputs.length ? Math.round((ok / inputs.length) * 100) : 0;
-      document.getElementById("clozeScore").textContent = `Đúng ${ok} / ${inputs.length} chỗ trống (${pct}%)`;
-    };
-
-    document.getElementById("btnShowCloze").onclick = () => {
-      document.querySelectorAll(".cloze-input").forEach(inp => {
-        inp.value = inp.dataset.answer;
-        inp.style.borderColor = "var(--success)";
-      });
-    };
-
-    document.getElementById("btnPeekOriginal").onclick = () => {
-      document.getElementById("peekBox").classList.toggle("hidden");
-    };
-
-    document.getElementById("btnGradeRecall").onclick = gradeRecall;
-    document.getElementById("btnClearRecall").onclick = () => {
-      document.getElementById("recallInput").value = "";
-      document.getElementById("recallDiff").classList.add("hidden");
-      document.getElementById("recallStats").textContent = "";
-    };
-
-    renderAll();
+    window.addEventListener("load", renderCard);
   </script>
 </body>
 </html>
